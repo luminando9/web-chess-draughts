@@ -122,14 +122,14 @@ describe('match', () => {
   it('stops thinking when time runs out', () => {
     let time = 0;
     const session = createChessSession(undefined, () => time);
-    session.clock?.(t).changeSetting('3+2');
+    session.clock(t).changeSetting('3+2');
     const game = open(session);
     game.match.setOpponent('hard');
     game.click('e2');
     game.click('e4');
     expect(game.requests[0]?.timeLeft).toBe(180_000);
     time = 181_000;
-    session.clock?.(t).checkTime();
+    session.clock(t).checkTime();
     game.match.advance();
     expect(game.cancelled).toHaveBeenCalled();
     expect(session.finished()).toBe(true);

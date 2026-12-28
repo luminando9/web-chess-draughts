@@ -27,7 +27,7 @@ function open(fen = START) {
     piece: (square: string) => session.content(t).pieces.find((piece) => name(piece) === square)?.label,
     slides: () => (session.content(t).slides ?? []).map(({ from, to }) => name(from) + name(to)),
     status: () => session.status(t),
-    clock: () => session.clock?.(t),
+    clock: () => session.clock(t),
   };
 }
 
@@ -83,31 +83,31 @@ describe('playing chess with clicks', () => {
 describe('optional clock', () => {
   it('is off by default and never ends the game', () => {
     const game = open();
-    expect(game.clock()?.times()).toBeNull();
+    expect(game.clock().times()).toBeNull();
     game.click('e2', 'e4');
     game.wait(100_000);
-    expect(game.clock()?.checkTime()).toBe(false);
+    expect(game.clock().checkTime()).toBe(false);
   });
 
   it('starts with the first move, adds the increment and can no longer be changed', () => {
     const game = open();
-    game.clock()?.changeSetting('3+2');
+    game.clock().changeSetting('3+2');
     game.wait(30);
-    expect(game.clock()?.times()?.white.text).toBe('3:00');
+    expect(game.clock().times()?.white.text).toBe('3:00');
     game.click('e2', 'e4');
     expect(game.session.started()).toBe(true);
-    game.clock()?.changeSetting('none');
+    game.clock().changeSetting('none');
     game.wait(10);
     game.click('e7', 'e5');
-    expect(game.clock()?.times()).toEqual({ white: { text: '3:00', low: false }, black: { text: '2:52', low: false } });
+    expect(game.clock().times()).toEqual({ white: { text: '3:00', low: false }, black: { text: '2:52', low: false } });
   });
 
   it('ends the game on time, even before the screen refreshes', () => {
     const game = open();
-    game.clock()?.changeSetting('5+0');
+    game.clock().changeSetting('5+0');
     game.click('e2', 'e4');
     game.wait(290);
-    expect(game.clock()?.times()?.black).toEqual({ text: '0:10', low: true });
+    expect(game.clock().times()?.black).toEqual({ text: '0:10', low: true });
     game.wait(11);
     game.click('e7', 'e5');
     expect(game.piece('e7')).toBe('black pawn');
@@ -116,14 +116,14 @@ describe('optional clock', () => {
 
   it('keeps the chosen time for the next game and stops at checkmate', () => {
     const game = open();
-    game.clock()?.changeSetting('5+0');
+    game.clock().changeSetting('5+0');
     game.click('f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4');
     game.wait(1000);
-    expect(game.clock()?.checkTime()).toBe(false);
+    expect(game.clock().checkTime()).toBe(false);
     expect(game.status()).toBe('Checkmate. Black wins.');
     game.session.restart();
-    expect(game.clock()?.setting()).toBe('5+0');
+    expect(game.clock().setting()).toBe('5+0');
     expect(game.session.started()).toBe(false);
-    expect(game.clock()?.times()?.white.text).toBe('5:00');
+    expect(game.clock().times()?.white.text).toBe('5:00');
   });
 });

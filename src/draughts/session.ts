@@ -1,15 +1,20 @@
 import type { MarkedSquare, Square } from '../board/types';
 import type { Translate } from '../i18n';
 import type { GameSession, PlayerView } from '../session';
-import { playMove, startGame, type DraughtsState } from './game';
+import { createSessionClock } from '../session-clock';
+import { playMove, runOutOfTime, startGame, type DraughtsState } from './game';
 import { draughtsPieceSvg } from './pieces';
 import type { Move, Piece } from './rules';
 import type { Color, DraughtsVariant } from './variants/types';
 
-/** Turns clicks into moves. Multiple captures are entered one jump at a time. */
+/**
+ * Turns clicks into moves. Multiple captures are entered one jump at a time, and the player's time
+ * runs until the last one. The clock is optional and off by default.
+ */
 export function createDraughtsSession(
   variant: DraughtsVariant,
   initialState: () => DraughtsState = () => startGame(variant),
+  now: () => number = () => performance.now(),
 ): GameSession {
   const { size } = variant;
   let state = initialState();
@@ -18,6 +23,12 @@ export function createDraughtsSession(
   let taken: Piece[] = [];
   let started = false;
   let slide: { from: Square; to: Square } | null = null;
+
+  const clock = createSessionClock(now, () => started, () => {
+    state = runOutOfTime(state);
+    path = [];
+    slide = null;
+  });
 
   const toSquare = (index: number): Square => ({ row: Math.floor(index / size), col: index % size });
 
@@ -56,8 +67,11 @@ export function createDraughtsSession(
     const finished = candidates().find((move) => move.path.length === path.length);
     if (!finished) return;
     taken = [...taken, ...finished.captured.flatMap((square) => state.position[square] ?? [])];
+    const mover = state.turn;
     state = playMove(variant, state, finished);
     path = [];
+    if (state.result) clock.stop();
+    else clock.press(mover);
   }
 
   const mustCapture = () => state.moves.some((move) => move.captured.length > 0);
@@ -112,6 +126,7 @@ export function createDraughtsSession(
     },
 
     activate: ({ row, col }) => {
+      if (clock.checkTime()) return;
       const index = row * size + col;
       slide = null;
       if (targets().includes(index)) {
@@ -124,7 +139,10 @@ export function createDraughtsSession(
 
     status: (t) => {
       const { result, turn } = state;
-      if (result?.type === 'win') return t(`win.${result.winner}`);
+      if (result?.type === 'win') {
+        const winner = t(`win.${result.winner}`);
+        return result.reason === 'time' ? `${t('clock.timeOver')} ${winner}` : winner;
+      }
       if (result) return t(`draughts.draw.${result.reason}`);
       const messages = [t(`turn.${turn}`)];
       if (path.length > 1) messages.push(t('draughts.continueCapture'));
@@ -136,7 +154,7 @@ export function createDraughtsSession(
     started: () => started,
     finished: () => state.result !== null,
     aiPosition: () => ({ game: 'draughts', variant, state }),
-    timeLeft: () => null,
+    timeLeft: () => clock.remaining(state.turn),
     automaticMove: (index) => {
       const move = state.moves[index];
       const [from, ...landings] = move?.path ?? [];
@@ -144,6 +162,7 @@ export function createDraughtsSession(
       return {
         squares: move.path.map(toSquare),
         steps: landings.map((to, step) => () => {
+          if (clock.checkTime()) return;
           if (step === 0) path = [from];
           advance(to);
         }),
@@ -152,9 +171,11 @@ export function createDraughtsSession(
     restart: () => {
       taken = [];
       started = false;
+      clock.reset();
       slide = null;
       state = initialState();
       path = [];
     },
+    clock: clock.view,
   };
 }

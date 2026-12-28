@@ -3,7 +3,7 @@ import { draughtsSetup } from './setup';
 import type { Color, DraughtsVariant, EndgameLimit } from './variants/types';
 
 export type Result =
-  | { readonly type: 'win'; readonly winner: Color }
+  | { readonly type: 'win'; readonly winner: Color; readonly reason?: 'time' }
   | { readonly type: 'draw'; readonly reason: 'repetition' | 'move-limit' };
 
 export interface DraughtsState {
@@ -105,4 +105,10 @@ export function playMove(variant: DraughtsVariant, state: DraughtsState, move: M
     result = { type: 'draw', reason: 'move-limit' };
   }
   return { position, turn, moves: result ? [] : moves, result, occurrences, quietTurns, endgameTurns };
+}
+
+/** Ends the game when the player to move runs out of time. */
+export function runOutOfTime(state: DraughtsState): DraughtsState {
+  if (state.result) return state;
+  return { ...state, moves: [], result: { type: 'win', winner: opponent(state.turn), reason: 'time' } };
 }

@@ -16,7 +16,7 @@ const COLORS: readonly ColorChoice[] = ['white', 'black', 'random'];
 export function createGameView(id: GameId, match: Match, t: Translate, onBack: () => void): HTMLElement {
   const { session } = match;
   const { size, orientation } = GAMES[id];
-  const clock = session.clock?.(t);
+  const clock = session.clock(t);
   const view = document.createElement('div');
   view.className = 'game';
 
@@ -106,7 +106,7 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
     match.colorChoice(),
     match.setColorChoice,
   );
-  if (clock) addSetting(t('clock.label'), clock.settings, clock.setting(), clock.changeSetting);
+  addSetting(t('clock.label'), clock.settings, clock.setting(), clock.changeSetting);
 
   const start = document.createElement('button');
   start.type = 'button';
@@ -155,7 +155,7 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
   }
 
   function refreshTimes(): void {
-    const times = clock?.times() ?? null;
+    const times = clock.times();
     black.updateTime(times?.black ?? null);
     white.updateTime(times?.white ?? null);
   }
@@ -221,15 +221,13 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
     refresh();
   });
 
-  if (clock) {
-    const timer = window.setInterval(() => {
-      if (!view.isConnected) window.clearInterval(timer);
-      else if (clock.checkTime()) {
-        match.advance();
-        refresh();
-      } else refreshTimes();
-    }, CLOCK_REFRESH_MS);
-  }
+  const timer = window.setInterval(() => {
+    if (!view.isConnected) window.clearInterval(timer);
+    else if (clock.checkTime()) {
+      match.advance();
+      refresh();
+    } else refreshTimes();
+  }, CLOCK_REFRESH_MS);
 
   view.append(back, heading, black.element, board.element, white.element, choicePanel, status, settings, restart);
   refreshInfo(false);

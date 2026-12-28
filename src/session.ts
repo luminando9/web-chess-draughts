@@ -62,6 +62,5 @@ export interface GameSession {
   /** The legal move with this index in the current position. */
   readonly automaticMove: (index: number) => AutomaticMove;
   readonly choice?: (t: Translate) => Choice | null;
-  /** Present only in games that offer a clock. */
-  readonly clock?: (t: Translate) => ClockView;
+  readonly clock: (t: Translate) => ClockView;
 }

@@ -1,24 +1,11 @@
 import type { MarkedSquare, Square } from '../board/types';
-import { createClock, formatTime, type Clock, type TimeControl } from '../clock';
 import type { Translate } from '../i18n';
 import type { GameSession, PlayerView } from '../session';
+import { createSessionClock } from '../session-clock';
 import { playMove, runOutOfTime, startGame, type ChessState } from './game';
 import { chessPieceSvg } from './pieces';
 import { kingSquare, type Move, type Piece } from './rules';
 import { CHESS_SIZE, type Color } from './setup';
-
-const NO_CLOCK = 'none';
-const LOW_TIME_MS = 20_000;
-
-const TIME_CONTROLS: readonly TimeControl[] = [
-  { minutes: 3, increment: 2 },
-  { minutes: 5, increment: 0 },
-  { minutes: 10, increment: 0 },
-  { minutes: 15, increment: 10 },
-  { minutes: 30, increment: 0 },
-];
-
-const controlId = ({ minutes, increment }: TimeControl) => `${minutes}+${increment}`;
 
 const toSquare = (index: number): Square => ({ row: Math.floor(index / CHESS_SIZE), col: index % CHESS_SIZE });
 
@@ -34,8 +21,6 @@ export function createChessSession(
   let taken: Piece[] = [];
   let slides: { from: Square; to: Square }[] = [];
   let started = false;
-  let control: TimeControl | null = null;
-  let clock: Clock | null = null;
 
   function commit(move: Move): void {
     const mover = state.position.turn;
@@ -49,20 +34,16 @@ export function createChessSession(
     started = true;
     selected = null;
     promotions = [];
-    if (state.result) clock?.stop();
-    else clock?.press(mover);
+    if (state.result) clock.stop();
+    else clock.press(mover);
   }
 
-  function checkTime(): boolean {
-    const running = clock?.running();
-    if (!clock || !running || clock.remaining(running) > 0) return false;
-    clock.stop();
+  const clock = createSessionClock(now, () => started, () => {
     state = runOutOfTime(state);
     selected = null;
     promotions = [];
     slides = [];
-    return true;
-  }
+  });
 
   function reset(): void {
     state = initialState();
@@ -71,7 +52,7 @@ export function createChessSession(
     taken = [];
     slides = [];
     started = false;
-    clock = control && createClock(control, now);
+    clock.reset();
   }
 
   function player(color: Color, t: Translate): PlayerView {
@@ -116,7 +97,7 @@ export function createChessSession(
     },
 
     activate: ({ row, col }) => {
-      if (checkTime()) return;
+      if (clock.checkTime()) return;
       const index = row * CHESS_SIZE + col;
       slides = [];
       promotions = [];
@@ -129,7 +110,7 @@ export function createChessSession(
     status: (t) => {
       const { result, inCheck, position } = state;
       if (result?.type === 'win') {
-        return `${t(result.reason === 'time' ? 'chess.timeOver' : 'chess.checkmate')} ${t(`win.${result.winner}`)}`;
+        return `${t(result.reason === 'time' ? 'clock.timeOver' : 'chess.checkmate')} ${t(`win.${result.winner}`)}`;
       }
       if (result) return t(`chess.draw.${result.reason}`);
       const turn = t(`turn.${position.turn}`);
@@ -142,7 +123,7 @@ export function createChessSession(
     restart: reset,
 
     aiPosition: () => ({ game: 'chess', state }),
-    timeLeft: () => clock?.remaining(state.position.turn) ?? null,
+    timeLeft: () => clock.remaining(state.position.turn),
     automaticMove: (index) => {
       const move = state.moves[index];
       if (!move) throw new Error('Illegal move');
@@ -150,7 +131,7 @@ export function createChessSession(
         squares: [toSquare(move.from), toSquare(move.to)],
         steps: [
           () => {
-            if (!checkTime()) commit(move);
+            if (!clock.checkTime()) commit(move);
           },
         ],
       };
@@ -169,7 +150,7 @@ export function createChessSession(
               svg: chessPieceSvg({ color, kind }),
               label: t(`chess.${kind}.${color}`),
               choose: () => {
-                if (!checkTime()) commit(move);
+                if (!clock.checkTime()) commit(move);
               },
             },
           ];
@@ -182,29 +163,6 @@ export function createChessSession(
       };
     },
 
-    clock: (t) => ({
-      settings: [
-        { id: NO_CLOCK, label: t('clock.none') },
-        ...TIME_CONTROLS.map((option) => ({
-          id: controlId(option),
-          label: `${option.minutes} min${option.increment ? ` + ${option.increment} s` : ''}`,
-        })),
-      ],
-      setting: () => (control ? controlId(control) : NO_CLOCK),
-      changeSetting: (id) => {
-        if (started) return;
-        control = TIME_CONTROLS.find((option) => controlId(option) === id) ?? null;
-        clock = control && createClock(control, now);
-      },
-      times: () => {
-        if (!clock) return null;
-        const time = (color: Color) => {
-          const left = clock?.remaining(color) ?? 0;
-          return { text: formatTime(left), low: left <= LOW_TIME_MS };
-        };
-        return { white: time('white'), black: time('black') };
-      },
-      checkTime,
-    }),
+    clock: clock.view,
   };
 }

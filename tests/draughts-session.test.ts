@@ -91,3 +91,64 @@ describe('playing draughts with clicks', () => {
     expect(game.status()).toBe('White to move. You must capture.');
   });
 });
+
+describe('optional clock', () => {
+  function openTimed(white: string, black: string) {
+    let time = 0;
+    const session = createDraughtsSession(english, () => startGame(english, place(english, white, black), 'white'), () => time);
+    return {
+      session,
+      clock: session.clock(t),
+      wait: (seconds: number) => {
+        time += seconds * 1000;
+      },
+      click: (...names: string[]) => {
+        for (const name of names) {
+          const index = squareIndex(8, name);
+          session.activate({ row: Math.floor(index / 8), col: index % 8 });
+        }
+      },
+    };
+  }
+
+  it('is off by default', () => {
+    const game = openTimed('c3', 'h8');
+    game.click('c3', 'd4');
+    game.wait(100_000);
+    expect(game.clock.times()).toBeNull();
+    expect(game.session.timeLeft()).toBeNull();
+    expect(game.clock.checkTime()).toBe(false);
+  });
+
+  /** White has just been offered a double capture: c3 over d4 and f6, landing on e5 and g7. */
+  function openDoubleCapture(setting: string) {
+    const game = openTimed('c3 g1', 'e5 f6 a7');
+    game.clock.changeSetting(setting);
+    game.click('g1', 'h2', 'e5', 'd4');
+    return game;
+  }
+
+  it('keeps running during a multiple capture and adds the increment once', () => {
+    const game = openDoubleCapture('3+2');
+    game.wait(5);
+    game.click('c3', 'e5');
+    game.wait(5);
+    expect(game.session.turn()).toBe('white');
+    expect(game.clock.times()?.white.text).toBe('2:50');
+    game.click('g7');
+    expect(game.session.turn()).toBe('black');
+    expect(game.clock.times()?.white.text).toBe('2:52');
+  });
+
+  it('loses the game on time halfway through a capture', () => {
+    const game = openDoubleCapture('5+0');
+    game.click('c3', 'e5');
+    game.wait(301);
+    game.click('g7');
+    expect(game.session.status(t)).toBe('Time is up. Black wins.');
+    expect(game.session.content(t).marks).toEqual([]);
+    game.session.restart();
+    expect(game.clock.setting()).toBe('5+0');
+    expect(game.clock.times()?.white.text).toBe('5:00');
+  });
+});
