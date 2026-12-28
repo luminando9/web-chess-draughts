@@ -1,0 +1,31 @@
+export const fr = {
+  'app.title': 'Échecs et dames',
+  'app.language': 'Langue',
+  'menu.choose': 'Choisissez un jeu',
+  'menu.draughts': 'Dames',
+  'menu.chess': 'Échecs',
+  'game.back': 'Retour au menu',
+  'game.english': 'Dames anglaises',
+  'game.spanish': 'Dames espagnoles',
+  'game.international': 'Dames internationales',
+  'game.chess': 'Échecs',
+  'board.label': 'Plateau',
+  'board.empty': 'case vide',
+  'draughts.man.white': 'pion blanc',
+  'draughts.man.black': 'pion noir',
+  'chess.king.white': 'roi blanc',
+  'chess.king.black': 'roi noir',
+  'chess.queen.white': 'dame blanche',
+  'chess.queen.black': 'dame noire',
+  'chess.rook.white': 'tour blanche',
+  'chess.rook.black': 'tour noire',
+  'chess.bishop.white': 'fou blanc',
+  'chess.bishop.black': 'fou noir',
+  'chess.knight.white': 'cavalier blanc',
+  'chess.knight.black': 'cavalier noir',
+  'chess.pawn.white': 'pion blanc',
+  'chess.pawn.black': 'pion noir',
+};
+
+export type MessageKey = keyof typeof fr;
+export type Messages = Record<MessageKey, string>;
