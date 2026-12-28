@@ -14,7 +14,7 @@ export interface BoardPiece extends Square {
 }
 
 /** Ways to mark a square. The board shows them without knowing why they apply. */
-export type Mark = 'movable' | 'target' | 'removed';
+export type Mark = 'movable' | 'target' | 'capture' | 'removed' | 'check';
 
 export interface MarkedSquare extends Square {
   readonly mark: Mark;
@@ -24,7 +24,8 @@ export interface MarkedSquare extends Square {
 export interface BoardContent {
   readonly pieces: readonly BoardPiece[];
   readonly selected: Square | null;
+  /** A square may have several marks. */
   readonly marks: readonly MarkedSquare[];
-  /** The step just taken, shown as a piece sliding between two squares. */
-  readonly slide?: { readonly from: Square; readonly to: Square } | null;
+  /** The steps just taken, shown as pieces sliding between squares. */
+  readonly slides?: readonly { readonly from: Square; readonly to: Square }[];
 }

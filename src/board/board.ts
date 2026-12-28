@@ -16,9 +16,11 @@ export interface Board {
   readonly element: HTMLElement;
   /** Redraws in place, so that keyboard focus is not lost. */
   readonly update: (content: BoardContent) => void;
+  /** Returns keyboard focus to the last square used. */
+  readonly focus: () => void;
 }
 
-const MARKS: readonly Mark[] = ['movable', 'target', 'removed'];
+const MARKS: readonly Mark[] = ['check', 'movable', 'target', 'capture', 'removed'];
 const SLIDE_MS = 180;
 
 function squareClass(size: number, orientation: Orientation, square: Square): string {
@@ -61,20 +63,19 @@ export function createBoard(options: BoardOptions): Board {
   function draw({ pieces, selected, marks }: BoardContent): void {
     const indexOf = ({ row, col }: Square) => row * size + col;
     const pieceAt = new Map(pieces.map((piece) => [indexOf(piece), piece]));
-    const markAt = new Map(marks.map((marked) => [indexOf(marked), marked.mark]));
     cells.forEach((cell, index) => {
       const square = { row: Math.floor(index / size), col: index % size };
       const piece = pieceAt.get(index);
-      const mark = markAt.get(index);
+      const ownMarks = MARKS.filter((mark) => marks.some((marked) => marked.mark === mark && indexOf(marked) === index));
       const svg = piece?.svg ?? '';
       if (drawnSvg[index] !== svg) {
         cell.innerHTML = svg;
         drawnSvg[index] = svg;
       }
       cell.classList.toggle('occupied', piece !== undefined);
-      for (const name of MARKS) cell.classList.toggle(name, name === mark);
+      for (const name of MARKS) cell.classList.toggle(name, ownMarks.includes(name));
       const label = [squareName(size, square), piece?.label ?? options.emptyLabel];
-      if (mark) label.push(options.markLabels[mark]);
+      label.push(...ownMarks.map((mark) => options.markLabels[mark]));
       cell.setAttribute('aria-label', label.join(', '));
       if (piece) cell.setAttribute('aria-selected', String(sameSquare(square, selected)));
       else cell.removeAttribute('aria-selected');
@@ -100,7 +101,7 @@ export function createBoard(options: BoardOptions): Board {
 
   function update(content: BoardContent): void {
     draw(content);
-    if (content.slide) slide(content.slide.from, content.slide.to);
+    for (const { from, to } of content.slides ?? []) slide(from, to);
   }
 
   // Only one square is in the tab order; the arrow keys move between squares.
@@ -160,5 +161,5 @@ export function createBoard(options: BoardOptions): Board {
 
   makeTabStop(options.content.selected ?? { row: size - 1, col: 0 });
   draw(options.content);
-  return { element: board, update };
+  return { element: board, update, focus: () => cells.find((cell) => cell.tabIndex === 0)?.focus() };
 }

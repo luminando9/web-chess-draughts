@@ -53,16 +53,16 @@ export function createDraughtsSession(
     let note = '';
     if (active) {
       if (path.length > 1) note = t('draughts.continueCapture');
-      else note = t(mustCapture() ? 'draughts.mustCapture' : 'draughts.yourTurn');
+      else note = t(mustCapture() ? 'draughts.mustCapture' : 'player.yourTurn');
     }
     return {
-      name: t(`draughts.player.${color}`),
+      name: t(`player.${color}`),
       icon: draughtsPieceSvg({ color, kind: 'man' }),
       active,
       note,
       urgent: active && mustCapture(),
       taken: own.map(draughtsPieceSvg),
-      takenLabel: `${t('draughts.taken')}: ${own.length}`,
+      takenLabel: `${t('player.taken')}: ${own.length}`,
     };
   }
 
@@ -92,7 +92,7 @@ export function createDraughtsSession(
         ),
         selected: at === undefined ? null : toSquare(at),
         marks,
-        slide,
+        slides: slide ? [slide] : [],
       };
     },
 
@@ -115,24 +115,22 @@ export function createDraughtsSession(
       }
     },
 
-    play: {
-      status: (t) => {
-        const { result, turn } = state;
-        if (result?.type === 'win') return t(`draughts.win.${result.winner}`);
-        if (result) return t(`draughts.draw.${result.reason}`);
-        const messages = [t(`draughts.turn.${turn}`)];
-        if (path.length > 1) messages.push(t('draughts.continueCapture'));
-        else if (mustCapture()) messages.push(t('draughts.mustCapture'));
-        return messages.join(' ');
-      },
-      players: (t) => ({ white: player('white', t), black: player('black', t) }),
-      finished: () => state.result !== null,
-      restart: () => {
-        taken = [];
-        slide = null;
-        state = initialState();
-        path = [];
-      },
+    status: (t) => {
+      const { result, turn } = state;
+      if (result?.type === 'win') return t(`win.${result.winner}`);
+      if (result) return t(`draughts.draw.${result.reason}`);
+      const messages = [t(`turn.${turn}`)];
+      if (path.length > 1) messages.push(t('draughts.continueCapture'));
+      else if (mustCapture()) messages.push(t('draughts.mustCapture'));
+      return messages.join(' ');
+    },
+    players: (t) => ({ white: player('white', t), black: player('black', t) }),
+    finished: () => state.result !== null,
+    restart: () => {
+      taken = [];
+      slide = null;
+      state = initialState();
+      path = [];
     },
   };
 }

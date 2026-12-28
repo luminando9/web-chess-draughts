@@ -23,9 +23,9 @@ function open(white: string, black: string) {
       const { selected } = session.content(t);
       return selected && squareName(8, selected);
     },
-    player: (color: 'white' | 'black') => session.play?.players(t)[color],
-    status: () => session.play?.status(t),
-    restart: () => session.play?.restart(),
+    player: (color: 'white' | 'black') => session.players(t)[color],
+    status: () => session.status(t),
+    restart: () => session.restart(),
   };
 }
 
@@ -71,13 +71,13 @@ describe('playing draughts with clicks', () => {
     expect(game.player('black')).toMatchObject({ active: false, note: '' });
     game.click('c3');
     game.click('e5');
-    expect(game.player('white')?.taken).toHaveLength(0);
+    expect(game.player('white').taken).toHaveLength(0);
     game.click('g7');
-    expect(game.player('white')?.taken).toHaveLength(2);
-    expect(game.player('white')?.takenLabel).toBe('Captured pieces: 2');
+    expect(game.player('white').taken).toHaveLength(2);
+    expect(game.player('white').takenLabel).toBe('Captured pieces: 2');
     expect(game.player('black')).toMatchObject({ active: true, urgent: false, taken: [] });
     game.restart();
-    expect(game.player('white')?.taken).toHaveLength(0);
+    expect(game.player('white').taken).toHaveLength(0);
   });
 
   it('announces the winner, stops the game and can start again', () => {

@@ -195,7 +195,7 @@ h1:focus {
   background: var(--slate);
 }
 
-.square:is(.occupied, .target) {
+.square:is(.occupied, .target, .capture) {
   cursor: pointer;
 }
 
@@ -218,6 +218,21 @@ h1:focus {
   background: var(--boxwood);
   border: 2px solid var(--ink);
   border-radius: 50%;
+}
+
+/* A ring keeps the piece that can be captured in view. */
+.square.capture::before {
+  content: '';
+  inset: 3%;
+  border: 4px solid var(--boxwood);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--ink),
+    inset 0 0 0 1px var(--ink);
+}
+
+.square.check {
+  background: var(--red);
 }
 
 /* A captured piece waiting to be lifted is faded and crossed out. */
@@ -306,7 +321,7 @@ h1:focus {
 
 .player {
   display: grid;
-  grid-template-columns: 1.75rem auto 1fr;
+  grid-template-columns: 1.75rem auto 1fr auto;
   align-items: center;
   gap: 0 0.5rem;
   max-width: 34rem;
@@ -340,6 +355,18 @@ h1:focus {
   color: var(--red);
 }
 
+/* Digits of equal width keep the time from shifting as it counts down. */
+.player-time {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+.player-time.low {
+  color: var(--red);
+}
+
 /* The height is reserved so that the board does not move when a piece is captured. */
 .taken {
   display: flex;
@@ -361,6 +388,49 @@ h1:focus {
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1.15;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.choice-label {
+  flex-basis: 100%;
+  font-weight: 800;
+}
+
+.choice-option {
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  background: var(--slate);
+  border: 2px solid var(--ink);
+  border-radius: 0.25rem;
+}
+
+.choice-option:hover {
+  background: var(--boxwood);
+}
+
+.choice-cancel {
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.clock-setting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .new-game {
@@ -425,7 +495,7 @@ h1:focus {
     grid-area: white;
   }
 
-  .result {
+  :is(.result, .choice, .clock-setting) {
     grid-area: result;
     align-self: center;
   }

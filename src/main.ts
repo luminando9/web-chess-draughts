@@ -1,9 +1,9 @@
 import './style.css';
-import { createBoard } from './board/board';
+import { createGameView } from './game-view';
 import { GAMES, type GameId } from './games';
-import { DEFAULT_LANGUAGE, LANGUAGES, translator, type Translate } from './i18n';
+import { DEFAULT_LANGUAGE, LANGUAGES, translator } from './i18n';
 import { createMenu } from './menu/menu';
-import type { GameSession, PlayerView } from './session';
+import type { GameSession } from './session';
 
 let language = DEFAULT_LANGUAGE;
 let current: { readonly id: GameId; readonly session: GameSession } | null = null;
@@ -30,106 +30,11 @@ header.append(title, languageLabel);
 
 const content = document.createElement('main');
 
-function createPlayer(color: 'white' | 'black') {
-  const element = document.createElement('div');
-  const [icon, name, note, taken] = ['player-icon', 'player-name', 'player-note', 'taken'].map((className) => {
-    const part = document.createElement('span');
-    part.className = className;
-    element.append(part);
-    return part;
-  }) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
-  taken.setAttribute('role', 'img');
-
-  function update(player: PlayerView): void {
-    element.className = `player ${color}`;
-    element.classList.toggle('active', player.active);
-    icon.innerHTML = player.icon;
-    name.textContent = player.name;
-    note.textContent = player.note;
-    note.classList.toggle('urgent', player.urgent);
-    taken.innerHTML = player.taken.join('');
-    taken.setAttribute('aria-label', player.takenLabel);
-  }
-  return { element, update };
-}
-
-function createGameView(id: GameId, session: GameSession, t: Translate): HTMLElement {
-  const game = GAMES[id];
-  const { play } = session;
-  const view = document.createElement('div');
-  view.className = 'game';
-
-  const back = document.createElement('button');
-  back.type = 'button';
-  back.className = 'back';
-  back.textContent = t('game.back');
-  back.addEventListener('click', () => {
-    current = null;
-    render();
-    content.querySelector<HTMLElement>(`[data-game="${id}"]`)?.focus();
-  });
-
-  const heading = document.createElement('h1');
-  heading.tabIndex = -1;
-  heading.textContent = t(`game.${id}`);
-  view.append(back, heading);
-
-  const status = document.createElement('p');
-  status.setAttribute('role', 'status');
-
-  const board = createBoard({
-    size: game.size,
-    orientation: game.orientation,
-    label: `${t('board.label')} – ${t(`game.${id}`)}`,
-    emptyLabel: t('board.empty'),
-    markLabels: {
-      movable: t('board.movable'),
-      target: t('board.target'),
-      removed: t('board.removed'),
-    },
-    content: session.content(t),
-    onActivate: (square) => {
-      session.activate(square);
-      refresh();
-    },
-  });
-
-  const black = createPlayer('black');
-  const white = createPlayer('white');
-  const restart = document.createElement('button');
-
-  function refreshPlay(): void {
-    if (!play) return;
-    const players = play.players(t);
-    black.update(players.black);
-    white.update(players.white);
-    const finished = play.finished();
-    restart.className = finished ? 'new-game finished' : 'new-game';
-    // During the game the players' strips show this; screen readers still get the full message.
-    status.className = finished ? 'result' : 'visually-hidden';
-    const message = play.status(t);
-    // Rewriting the same text could make screen readers repeat it.
-    if (status.textContent !== message) status.textContent = message;
-  }
-
-  function refresh(): void {
-    board.update(session.content(t));
-    refreshPlay();
-  }
-
-  if (play) {
-    restart.type = 'button';
-    restart.textContent = t('game.new');
-    restart.addEventListener('click', () => {
-      play.restart();
-      refresh();
-    });
-    refreshPlay();
-    view.append(black.element, board.element, white.element, status, restart);
-  } else {
-    view.append(board.element);
-  }
-  return view;
+function closeGame(): void {
+  const id = current?.id;
+  current = null;
+  render();
+  content.querySelector<HTMLElement>(`[data-game="${id}"]`)?.focus();
 }
 
 function openGame(id: GameId): void {
@@ -144,7 +49,7 @@ function render(): void {
   document.title = t('app.title');
   title.textContent = t('app.title');
   languageText.textContent = t('app.language');
-  content.replaceChildren(current ? createGameView(current.id, current.session, t) : createMenu(t, openGame));
+  content.replaceChildren(current ? createGameView(current.id, current.session, t, closeGame) : createMenu(t, openGame));
 }
 
 document.querySelector('#app')?.append(header, content);

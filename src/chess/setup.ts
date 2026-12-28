@@ -1,9 +1,10 @@
 import type { Orientation, Square } from '../board/types';
 
+export type Color = 'white' | 'black';
 export type ChessKind = 'king' | 'queen' | 'rook' | 'bishop' | 'knight' | 'pawn';
 
 export interface ChessPiece extends Square {
-  readonly color: 'white' | 'black';
+  readonly color: Color;
   readonly kind: ChessKind;
 }
 
