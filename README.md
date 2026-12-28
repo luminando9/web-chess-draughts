@@ -1,5 +1,7 @@
 # Échecs et dames · Chess and draughts · Ajedrez y damas
 
+**[Jouer en ligne](https://luminando9.github.io/web-chess-draughts/)** · **[Play online](https://luminando9.github.io/web-chess-draughts/)** · **[Jugar en línea](https://luminando9.github.io/web-chess-draughts/)**
+
 [Français](#français) · [English](#english) · [Español](#español)
 
 ## Français
