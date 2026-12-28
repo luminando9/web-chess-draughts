@@ -9,6 +9,7 @@ import { GAMES, type GameId } from './games';
 import { LANGUAGES, translator } from './i18n';
 import { createMenu } from './menu/menu';
 import { createMatch, type Match } from './match';
+import { readOpponent } from './opponent';
 import { startTheme, THEME_CHOICES } from './theme';
 import { startUpdates, type Updates } from './updates';
 
@@ -75,7 +76,7 @@ function closeGame(): void {
 }
 
 function openGame(id: GameId): void {
-  current = { id, match: createMatch(GAMES[id].createSession(), thinkInWorker) };
+  current = { id, match: createMatch(GAMES[id].createSession(), thinkInWorker, readOpponent()) };
   render();
   content.querySelector<HTMLElement>('h1')?.focus();
 }

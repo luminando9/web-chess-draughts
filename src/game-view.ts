@@ -1,15 +1,14 @@
 import { createBoard } from './board/board';
 import { GAMES, type GameId } from './games';
-import { LEVELS } from './ai/choose';
 import { squareName } from './board/geometry';
 import type { Translate } from './i18n';
-import type { ColorChoice, Match, Opponent } from './match';
+import type { ColorChoice, Match } from './match';
+import { OPPONENTS, saveOpponent } from './opponent';
 import { createPlayerStrip } from './player-strip';
 import type { Choice, Color, PlayerView } from './session';
 
 const CLOCK_REFRESH_MS = 100;
 
-const OPPONENTS: readonly Opponent[] = ['human', ...LEVELS];
 const COLORS: readonly ColorChoice[] = ['white', 'black', 'random'];
 
 /** The screen of a game in progress. It only knows the match, not the game's rules. */
@@ -94,12 +93,17 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
     return element;
   }
 
-  addSetting(
+  const opponentSetting = addSetting(
     t('opponent.label'),
     OPPONENTS.map((value) => ({ id: value, label: t(`opponent.${value}`) })),
     match.opponent(),
-    match.setOpponent,
+    (value) => {
+      match.setOpponent(value);
+      saveOpponent(value);
+    },
   );
+  // Sets two players apart from the computer's levels.
+  opponentSetting.querySelector('option[value="human"]')?.before(document.createElement('hr'));
   const colorSetting = addSetting(
     t('opponent.yourColor'),
     COLORS.map((value) => ({ id: value, label: t(value === 'random' ? 'opponent.randomColor' : `player.${value}`) })),

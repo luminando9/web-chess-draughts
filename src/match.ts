@@ -46,10 +46,15 @@ function opposite(color: Color): Color {
   return color === 'white' ? 'black' : 'white';
 }
 
-/** Adds an optional computer player to a game between two people. */
-export function createMatch(session: GameSession, think: Thinker, random: () => number = Math.random): Match {
+/** Adds an optional computer player to a game. The person starts with the side that moves first. */
+export function createMatch(
+  session: GameSession,
+  think: Thinker,
+  initialOpponent: Opponent,
+  random: () => number = Math.random,
+): Match {
   const opening = session.turn() ?? 'white';
-  let opponent: Opponent = 'human';
+  let opponent = initialOpponent;
   let choice: ColorChoice = opening;
   /** The person's colour once it is known. */
   let person: Color | null = opening;

@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AiRequest } from '../src/ai/choose';
 import { createChessSession } from '../src/chess/session';
+import { GAMES, type GameId } from '../src/games';
 import { startGame } from '../src/draughts/game';
 import { createDraughtsSession } from '../src/draughts/session';
 import { english } from '../src/draughts/variants/english';
 import { translator } from '../src/i18n';
-import { createMatch } from '../src/match';
+import { createMatch, type Opponent } from '../src/match';
 import type { GameSession } from '../src/session';
 import { moveName, squareIndex as chessIndex } from './chess-helpers';
 import { place } from './draughts-helpers';
 
 const t = translator('en');
 
-function open(session: GameSession, random = () => 0) {
+function open(session: GameSession, random = () => 0, opponent: Opponent = 'easy') {
   const requests: AiRequest[] = [];
   let answer: (index: number) => void = () => {};
   const cancelled = vi.fn();
@@ -20,7 +21,7 @@ function open(session: GameSession, random = () => 0) {
     requests.push(request);
     answer = onMove;
     return cancelled;
-  }, random);
+  }, opponent, random);
   const changed = vi.fn();
   match.onChange(changed);
   const click = (name: string) => {
@@ -38,8 +39,29 @@ afterEach(() => {
 });
 
 describe('match', () => {
-  it('is between two people by default', () => {
-    const game = open(createChessSession());
+  it.each(Object.keys(GAMES) as GameId[])('lets the person open against the computer without pressing a button: %s', (id) => {
+    const game = open(GAMES[id].createSession());
+    const { match } = game;
+    const opening = match.session.turn();
+    expect(match.colorChoice()).toBe(opening);
+    expect(match.computer()).toBe(opening === 'white' ? 'black' : 'white');
+    expect(match.isFlipped()).toBe(opening === 'black');
+    expect(match.needsStart()).toBe(false);
+    expect(match.isThinking()).toBe(false);
+    const find = (mark: string) => match.content(t).marks.find((item) => item.mark === mark);
+    for (const { row, col } of match.content(t).pieces) {
+      match.activate({ row, col });
+      if (find('target')) break;
+    }
+    const target = find('target');
+    if (!target) throw new Error('No move found');
+    match.activate(target);
+    expect(match.isThinking()).toBe(true);
+    expect(game.requests).toMatchObject([{ level: 'easy' }]);
+  });
+
+  it('can be between two people', () => {
+    const game = open(createChessSession(), undefined, 'human');
     game.click('e2');
     game.click('e4');
     expect(game.requests).toHaveLength(0);
