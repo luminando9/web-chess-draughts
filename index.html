@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="darkreader-lock" />
+    <script>
+      // Sets the theme before the first paint. The rest is in src/theme.ts.
+      (() => {
+        let choice = null;
+        try {
+          choice = localStorage.getItem('theme');
+        } catch {}
+        const systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = choice === 'dark' || (choice !== 'light' && systemIsDark);
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      })();
+    </script>
     <link rel="icon" href="data:," />
     <title>Échecs et dames</title>
   </head>

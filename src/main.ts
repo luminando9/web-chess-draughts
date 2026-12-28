@@ -5,6 +5,7 @@ import { GAMES, type GameId } from './games';
 import { DEFAULT_LANGUAGE, LANGUAGES, translator } from './i18n';
 import { createMenu } from './menu/menu';
 import { createMatch, type Match } from './match';
+import { startTheme, THEME_CHOICES } from './theme';
 
 let language = DEFAULT_LANGUAGE;
 let current: { readonly id: GameId; readonly match: Match } | null = null;
@@ -27,7 +28,22 @@ languageSelect.addEventListener('change', () => {
   render();
 });
 languageLabel.append(languageText, languageSelect);
-header.append(title, languageLabel);
+const theme = startTheme();
+const themeLabel = document.createElement('label');
+const themeText = document.createElement('span');
+const themeSelect = document.createElement('select');
+const themeOptions = THEME_CHOICES.map((choice) => ({ choice, option: new Option('', choice) }));
+themeSelect.append(...themeOptions.map(({ option }) => option));
+themeSelect.value = theme.choice();
+themeSelect.addEventListener('change', () => {
+  theme.change(THEME_CHOICES.find((choice) => choice === themeSelect.value) ?? 'auto');
+});
+themeLabel.append(themeText, themeSelect);
+
+const preferences = document.createElement('div');
+preferences.className = 'preferences';
+preferences.append(languageLabel, themeLabel);
+header.append(title, preferences);
 
 const content = document.createElement('main');
 
@@ -51,6 +67,9 @@ function render(): void {
   document.title = t('app.title');
   title.textContent = t('app.title');
   languageText.textContent = t('app.language');
+  themeText.textContent = t('theme.label');
+  for (const { choice, option } of themeOptions) option.textContent = t(`theme.${choice}`);
+  header.classList.toggle('in-game', current !== null);
   content.replaceChildren(current ? createGameView(current.id, current.match, t, closeGame) : createMenu(t, openGame));
 }
 

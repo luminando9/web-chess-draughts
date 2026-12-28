@@ -19,6 +19,8 @@ npm run build    # vérification des types et compilation dans dist/
 
 Au clavier : Tab pour entrer dans le plateau, flèches pour changer de case, Entrée ou Espace pour choisir une pièce, puis sa destination.
 
+Le thème peut être clair, sombre ou automatique, et le navigateur retient ce choix.
+
 La police Alegreya Sans, incluse dans `public/fonts`, est distribuée sous licence [SIL OFL 1.1](public/fonts/OFL.txt).
 
 ## English
@@ -38,6 +40,8 @@ npm run build    # type checking and build into dist/
 
 Keyboard: Tab to enter the board, arrow keys to change square, Enter or Space to choose a piece and then its destination.
 
+The theme can be light, dark or automatic, and the browser remembers the choice.
+
 The Alegreya Sans font, included in `public/fonts`, is distributed under the [SIL OFL 1.1](public/fonts/OFL.txt) licence.
 
 ## Español
@@ -56,5 +60,7 @@ npm run build    # comprobación de tipos y compilación en dist/
 ```
 
 Teclado: Tab para entrar en el tablero, flechas para cambiar de casilla, Intro o Espacio para elegir una pieza y después su destino.
+
+El tema puede ser claro, oscuro o automático, y el navegador recuerda la elección.
 
 La fuente Alegreya Sans, incluida en `public/fonts`, se distribuye con licencia [SIL OFL 1.1](public/fonts/OFL.txt).

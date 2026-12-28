@@ -1,6 +1,10 @@
 export const fr = {
   'app.title': 'Échecs et dames',
   'app.language': 'Langue',
+  'theme.label': 'Thème',
+  'theme.light': 'Clair',
+  'theme.dark': 'Sombre',
+  'theme.auto': 'Automatique',
   'menu.choose': 'Choisissez un jeu',
   'game.back': 'Retour au menu',
   'game.new': 'Nouvelle partie',

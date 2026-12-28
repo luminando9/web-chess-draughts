@@ -3,6 +3,10 @@ import type { Messages } from './fr';
 export const en: Messages = {
   'app.title': 'Chess and draughts',
   'app.language': 'Language',
+  'theme.label': 'Theme',
+  'theme.light': 'Light',
+  'theme.dark': 'Dark',
+  'theme.auto': 'Automatic',
   'menu.choose': 'Choose a game',
   'game.back': 'Back to menu',
   'game.new': 'New game',

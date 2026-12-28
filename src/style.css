@@ -13,18 +13,47 @@
 }
 
 :root {
-  --mist: #dce4e7;
+  color-scheme: light;
+
+  /* Page */
+  --page: #dce4e7;
+  --surface: #f1f4f1;
+  --text: #1c2430;
+  --warning: #a82e2a;
+
+  /* Board and pieces */
+  --board-edge: #1c2430;
   --light-square: #f1f4f1;
-  --slate: #5b7f95;
+  --dark-square: #5b7f95;
+  --white-piece: #ffffff;
+  --white-piece-line: #1c2430;
+  --black-piece: #1c2430;
+  --black-piece-line: #c3d0d7;
+
+  /* Marks, the same in both themes because they are drawn on the board */
   --ink: #1c2430;
   --boxwood: #f2b632;
   --red: #a82e2a;
+
   font-family: 'Alegreya Sans', system-ui, sans-serif;
   font-size: 1.125rem;
   font-variant-numeric: lining-nums;
   line-height: 1.35;
-  color: var(--ink);
-  background: var(--mist);
+  color: var(--text);
+  background: var(--page);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #151b23;
+  --surface: #263241;
+  --text: #e6ecef;
+  --warning: #ff9a90;
+  --board-edge: #7f93a1;
+  --light-square: #b9c8d0;
+  --dark-square: #4b6d83;
+  --black-piece: #0c1118;
+  --black-piece-line: #d3dee4;
 }
 
 * {
@@ -55,6 +84,14 @@ header {
   font-weight: 800;
 }
 
+.preferences {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
 header label {
   display: flex;
   align-items: center;
@@ -74,7 +111,7 @@ select,
 .new-game {
   padding: 0 0.875rem;
   background: transparent;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--text);
   border-radius: 0.25rem;
 }
 
@@ -83,12 +120,12 @@ select,
 }
 
 :is(select, .new-game):hover {
-  background: var(--light-square);
+  background: var(--surface);
 }
 
 .new-game.finished {
-  color: var(--light-square);
-  background: var(--ink);
+  color: var(--page);
+  background: var(--text);
 }
 
 .back {
@@ -105,7 +142,7 @@ select,
 }
 
 :is(button, select):focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--text);
   outline-offset: 3px;
 }
 
@@ -173,7 +210,7 @@ h1:focus {
   display: grid;
   grid-template-columns: repeat(var(--size), minmax(0, 1fr));
   aspect-ratio: 1;
-  border: 3px solid var(--ink);
+  border: 3px solid var(--board-edge);
 }
 
 .board-row {
@@ -192,7 +229,7 @@ h1:focus {
 }
 
 .square.dark {
-  background: var(--slate);
+  background: var(--dark-square);
 }
 
 .square:is(.occupied, .target, .capture) {
@@ -236,7 +273,7 @@ h1:focus {
 }
 
 .square.last.dark {
-  background: color-mix(in srgb, var(--boxwood) 45%, var(--slate));
+  background: color-mix(in srgb, var(--boxwood) 45%, var(--dark-square));
 }
 
 .square.check,
@@ -255,7 +292,7 @@ h1:focus {
   z-index: 1;
   inset: 45% 12%;
   background: var(--red);
-  border: 1px solid var(--light-square);
+  border: 1px solid #ffffff;
   transform: rotate(45deg);
 }
 
@@ -298,13 +335,13 @@ h1:focus {
 }
 
 .piece.white {
-  fill: #ffffff;
-  stroke: var(--ink);
+  fill: var(--white-piece);
+  stroke: var(--white-piece-line);
 }
 
 .piece.black {
-  fill: var(--ink);
-  stroke: #c3d0d7;
+  fill: var(--black-piece);
+  stroke: var(--black-piece-line);
   stroke-width: 3;
 }
 
@@ -340,8 +377,14 @@ h1:focus {
 }
 
 .player.active {
-  background: var(--light-square);
+  background: var(--surface);
   border-color: var(--boxwood);
+}
+
+:is(.player-icon, .taken:not(:empty)) {
+  /* The colour of a square, so that both sides stand out as they do on the board. */
+  background: var(--dark-square);
+  border-radius: 0.25rem;
 }
 
 .player-icon {
@@ -362,7 +405,7 @@ h1:focus {
 
 .player-note.urgent {
   font-weight: 800;
-  color: var(--red);
+  color: var(--warning);
 }
 
 /* Digits of equal width keep the time from shifting as it counts down. */
@@ -374,13 +417,14 @@ h1:focus {
 }
 
 .player-time.low {
-  color: var(--red);
+  color: var(--warning);
 }
 
 /* The height is reserved so that the board does not move when a piece is captured. */
 .taken {
   display: flex;
   grid-column: 1 / -1;
+  justify-self: start;
   height: 1.375rem;
 }
 
@@ -420,8 +464,8 @@ h1:focus {
   width: 3.25rem;
   height: 3.25rem;
   padding: 0;
-  background: var(--slate);
-  border: 2px solid var(--ink);
+  background: var(--dark-square);
+  border: 2px solid var(--board-edge);
   border-radius: 0.25rem;
 }
 
@@ -454,9 +498,9 @@ h1:focus {
   justify-self: start;
   padding: 0 1.25rem;
   font-weight: 800;
-  color: var(--light-square);
-  background: var(--ink);
-  border: 2px solid var(--ink);
+  color: var(--page);
+  background: var(--text);
+  border: 2px solid var(--text);
   border-radius: 0.25rem;
 }
 
@@ -464,7 +508,35 @@ h1:focus {
   justify-self: start;
 }
 
+/* On narrow screens the game's own title is enough, and the board stays higher up. */
+@media (max-width: 45.99rem) {
+  header.in-game .title {
+    display: none;
+  }
+
+  .preferences {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  header label {
+    display: grid;
+    gap: 0;
+    font-size: 1rem;
+  }
+
+  header select {
+    width: 100%;
+    padding: 0 0.375rem;
+  }
+}
+
 @media (min-width: 46rem) {
+  .preferences {
+    flex-grow: 0;
+  }
+
   #app {
     padding: 1rem 1.5rem;
   }

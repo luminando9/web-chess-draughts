@@ -3,6 +3,10 @@ import type { Messages } from './fr';
 export const es: Messages = {
   'app.title': 'Ajedrez y damas',
   'app.language': 'Idioma',
+  'theme.label': 'Tema',
+  'theme.light': 'Claro',
+  'theme.dark': 'Oscuro',
+  'theme.auto': 'Automático',
   'menu.choose': 'Elige un juego',
   'game.back': 'Volver al menú',
   'game.new': 'Nueva partida',
