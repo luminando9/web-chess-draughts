@@ -12,3 +12,17 @@ export interface BoardPiece extends Square {
   readonly svg: string;
   readonly label: string;
 }
+
+/** Ways to mark a square. The board shows them without knowing why they apply. */
+export type Mark = 'movable' | 'target' | 'removed';
+
+export interface MarkedSquare extends Square {
+  readonly mark: Mark;
+}
+
+/** Everything that can change on a board while it is on screen. */
+export interface BoardContent {
+  readonly pieces: readonly BoardPiece[];
+  readonly selected: Square | null;
+  readonly marks: readonly MarkedSquare[];
+}

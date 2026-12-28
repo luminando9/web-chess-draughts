@@ -1,13 +1,12 @@
 import './style.css';
 import { createBoard } from './board/board';
-import type { Square } from './board/types';
 import { GAMES, type GameId } from './games';
 import { DEFAULT_LANGUAGE, LANGUAGES, translator, type Translate } from './i18n';
 import { createMenu } from './menu/menu';
+import type { GameSession } from './session';
 
 let language = DEFAULT_LANGUAGE;
-let currentGame: GameId | null = null;
-let selected: Square | null = null;
+let current: { readonly id: GameId; readonly session: GameSession } | null = null;
 
 // The header stays in place so that the language selector keeps the focus.
 const header = document.createElement('header');
@@ -31,8 +30,9 @@ header.append(title, languageLabel);
 
 const content = document.createElement('main');
 
-function createGameView(id: GameId, t: Translate): HTMLElement {
+function createGameView(id: GameId, session: GameSession, t: Translate): HTMLElement {
   const game = GAMES[id];
+  const { play } = session;
   const view = document.createElement('div');
   view.className = 'game';
 
@@ -41,8 +41,7 @@ function createGameView(id: GameId, t: Translate): HTMLElement {
   back.className = 'back';
   back.textContent = `← ${t('game.back')}`;
   back.addEventListener('click', () => {
-    currentGame = null;
-    selected = null;
+    current = null;
     render();
     content.querySelector<HTMLElement>(`[data-game="${id}"]`)?.focus();
   });
@@ -50,26 +49,55 @@ function createGameView(id: GameId, t: Translate): HTMLElement {
   const heading = document.createElement('h1');
   heading.tabIndex = -1;
   heading.textContent = t(`game.${id}`);
+  view.append(back, heading);
+
+  const status = document.createElement('p');
+  status.className = 'status';
+  status.setAttribute('role', 'status');
 
   const board = createBoard({
     size: game.size,
     orientation: game.orientation,
-    pieces: game.pieces(t),
     label: `${t('board.label')} – ${t(`game.${id}`)}`,
     emptyLabel: t('board.empty'),
-    selected,
-    onSelect: (square) => {
-      selected = square;
+    markLabels: {
+      movable: t('board.movable'),
+      target: t('board.target'),
+      removed: t('board.removed'),
+    },
+    content: session.content(t),
+    onActivate: (square) => {
+      session.activate(square);
+      refresh();
     },
   });
 
-  view.append(back, heading, board);
+  function refresh(): void {
+    board.update(session.content(t));
+    const message = play?.status(t) ?? '';
+    // Rewriting the same text could make screen readers repeat it.
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  if (play) {
+    const restart = document.createElement('button');
+    restart.type = 'button';
+    restart.className = 'new-game';
+    restart.textContent = t('game.new');
+    restart.addEventListener('click', () => {
+      play.restart();
+      refresh();
+    });
+    status.textContent = play.status(t);
+    view.append(restart, status);
+  }
+
+  view.append(board.element);
   return view;
 }
 
 function openGame(id: GameId): void {
-  currentGame = id;
-  selected = null;
+  current = { id, session: GAMES[id].createSession() };
   render();
   content.querySelector<HTMLElement>('h1')?.focus();
 }
@@ -80,7 +108,7 @@ function render(): void {
   document.title = t('app.title');
   title.textContent = t('app.title');
   languageText.textContent = t('app.language');
-  content.replaceChildren(currentGame ? createGameView(currentGame, t) : createMenu(t, openGame));
+  content.replaceChildren(current ? createGameView(current.id, current.session, t) : createMenu(t, openGame));
 }
 
 document.querySelector('#app')?.append(header, content);

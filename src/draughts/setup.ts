@@ -1,9 +1,9 @@
 import { isDarkSquare } from '../board/geometry';
 import type { Square } from '../board/types';
-import type { DraughtsVariant } from './variants/types';
+import type { Color, DraughtsVariant } from './variants/types';
 
 export interface DraughtsPiece extends Square {
-  readonly color: 'white' | 'black';
+  readonly color: Color;
 }
 
 /** Pieces on the dark squares of the outer rows, white at the bottom. */

@@ -1,22 +1,30 @@
 import { isDarkSquare, sameSquare, squareName } from './geometry';
-import type { BoardPiece, Orientation, Square } from './types';
+import type { BoardContent, Mark, Orientation, Square } from './types';
 
 export interface BoardOptions {
   readonly size: number;
   readonly orientation: Orientation;
-  readonly pieces: readonly BoardPiece[];
   readonly label: string;
   readonly emptyLabel: string;
-  readonly selected: Square | null;
-  readonly onSelect: (square: Square | null) => void;
+  readonly markLabels: Readonly<Record<Mark, string>>;
+  readonly content: BoardContent;
+  /** Called when a square is clicked or activated with the keyboard. */
+  readonly onActivate: (square: Square) => void;
 }
 
-/** Draws a board and handles highlighting and keyboard focus. Contains no game rules. */
-export function createBoard(options: BoardOptions): HTMLElement {
-  const { size, orientation, pieces, onSelect } = options;
-  let selected = options.selected;
+export interface Board {
+  readonly element: HTMLElement;
+  /** Redraws in place, so that keyboard focus is not lost. */
+  readonly update: (content: BoardContent) => void;
+}
+
+const MARKS: readonly Mark[] = ['movable', 'target', 'removed'];
+
+/** Draws a board and handles clicks and keyboard focus. Contains no game rules. */
+export function createBoard(options: BoardOptions): Board {
+  const { size, orientation, onActivate } = options;
   const cells: HTMLElement[] = [];
-  const pieceAt = new Map(pieces.map((piece) => [piece.row * size + piece.col, piece]));
+  const drawnSvg: string[] = [];
 
   const board = document.createElement('div');
   board.className = 'board';
@@ -24,18 +32,27 @@ export function createBoard(options: BoardOptions): HTMLElement {
   board.setAttribute('role', 'grid');
   board.setAttribute('aria-label', options.label);
 
-  function paintSelection(): void {
-    for (const index of pieceAt.keys()) {
+  function update({ pieces, selected, marks }: BoardContent): void {
+    const indexOf = ({ row, col }: Square) => row * size + col;
+    const pieceAt = new Map(pieces.map((piece) => [indexOf(piece), piece]));
+    const markAt = new Map(marks.map((marked) => [indexOf(marked), marked.mark]));
+    cells.forEach((cell, index) => {
       const square = { row: Math.floor(index / size), col: index % size };
-      cells[index]?.setAttribute('aria-selected', String(sameSquare(square, selected)));
-    }
-  }
-
-  function toggle(square: Square): void {
-    if (!pieceAt.has(square.row * size + square.col)) return;
-    selected = sameSquare(square, selected) ? null : square;
-    paintSelection();
-    onSelect(selected);
+      const piece = pieceAt.get(index);
+      const mark = markAt.get(index);
+      const svg = piece?.svg ?? '';
+      if (drawnSvg[index] !== svg) {
+        cell.innerHTML = svg;
+        drawnSvg[index] = svg;
+      }
+      cell.classList.toggle('occupied', piece !== undefined);
+      for (const name of MARKS) cell.classList.toggle(name, name === mark);
+      const label = [squareName(size, square), piece?.label ?? options.emptyLabel];
+      if (mark) label.push(options.markLabels[mark]);
+      cell.setAttribute('aria-label', label.join(', '));
+      if (piece) cell.setAttribute('aria-selected', String(sameSquare(square, selected)));
+      else cell.removeAttribute('aria-selected');
+    });
   }
 
   // Only one square is in the tab order; the arrow keys move between squares.
@@ -65,7 +82,7 @@ export function createBoard(options: BoardOptions): HTMLElement {
       case 'Enter':
       case ' ':
         event.preventDefault();
-        if (!event.repeat) toggle({ row, col });
+        if (!event.repeat) onActivate({ row, col });
         return;
       default:
         return;
@@ -81,16 +98,10 @@ export function createBoard(options: BoardOptions): HTMLElement {
     rowElement.setAttribute('role', 'row');
     for (let col = 0; col < size; col++) {
       const square = { row, col };
-      const piece = pieceAt.get(row * size + col);
       const cell = document.createElement('div');
       cell.className = `square ${isDarkSquare(size, orientation, square) ? 'dark' : 'light'}`;
       cell.setAttribute('role', 'gridcell');
-      cell.setAttribute('aria-label', `${squareName(size, square)}, ${piece?.label ?? options.emptyLabel}`);
-      if (piece) {
-        cell.classList.add('occupied');
-        cell.innerHTML = piece.svg;
-      }
-      cell.addEventListener('click', () => toggle(square));
+      cell.addEventListener('click', () => onActivate(square));
       cell.addEventListener('focus', () => makeTabStop(square));
       cell.addEventListener('keydown', (event) => onKeyDown(event, square));
       cells.push(cell);
@@ -99,7 +110,7 @@ export function createBoard(options: BoardOptions): HTMLElement {
     board.append(rowElement);
   }
 
-  makeTabStop(selected ?? { row: size - 1, col: 0 });
-  paintSelection();
-  return board;
+  makeTabStop(options.content.selected ?? { row: size - 1, col: 0 });
+  update(options.content);
+  return { element: board, update };
 }

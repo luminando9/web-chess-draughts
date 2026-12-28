@@ -119,6 +119,15 @@ h2 {
   gap: 0.75rem 1rem;
 }
 
+.new-game {
+  margin-left: auto;
+}
+
+.status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(var(--size), minmax(0, 1fr));
@@ -126,6 +135,10 @@ h2 {
   aspect-ratio: 1;
   margin: 0 auto;
   border: 2px solid var(--text);
+}
+
+.status ~ .board {
+  width: min(100%, max(18rem, calc(100dvh - 12rem)));
 }
 
 .board-row {
@@ -147,8 +160,30 @@ h2 {
   background: var(--dark-square);
 }
 
-.square.occupied {
+.square:is(.occupied, .target) {
   cursor: pointer;
+}
+
+.square.movable::before,
+.square.target::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.square.movable::before {
+  inset: 0;
+  border: 3px solid #fff8d6;
+}
+
+.square.target::before {
+  inset: 34%;
+  background: var(--text);
+  border-radius: 50%;
+}
+
+.square.removed .piece {
+  opacity: 0.35;
 }
 
 .square[aria-selected='true'] {

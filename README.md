@@ -4,9 +4,9 @@
 
 ## Français
 
-Base d'un site web de jeux d'échecs et de dames (anglaises, espagnoles et internationales). Tout fonctionne dans le navigateur, sans serveur ni base de données.
+Site web de jeux d'échecs et de dames (anglaises, espagnoles et internationales). Tout fonctionne dans le navigateur, sans serveur ni base de données.
 
-Cette première phase affiche les plateaux avec les pièces en position initiale et permet de mettre une pièce en évidence. Les règles, les déplacements et l'adversaire automatique ne sont pas encore programmés.
+Les trois variantes de dames se jouent à deux sur le même appareil, avec leurs règles : prises obligatoires, promotion, fin de partie et parties nulles. Les échecs affichent seulement la position initiale. Il n'y a pas encore d'adversaire automatique.
 
 Node.js 22.12 ou plus récent est nécessaire.
 
@@ -17,13 +17,13 @@ npm test         # tests
 npm run build    # vérification des types et compilation dans dist/
 ```
 
-Au clavier : Tab pour entrer dans le plateau, flèches pour changer de case, Entrée ou Espace pour mettre une pièce en évidence.
+Au clavier : Tab pour entrer dans le plateau, flèches pour changer de case, Entrée ou Espace pour choisir une pièce, puis sa destination.
 
 ## English
 
-Foundation of a website for playing chess and draughts (English, Spanish and international). Everything runs in the browser, with no server or database.
+Website for playing chess and draughts (English, Spanish and international). Everything runs in the browser, with no server or database.
 
-This first phase shows the boards with the pieces in their starting positions and lets you highlight a piece. Rules, moves and a computer opponent are not implemented yet.
+The three draughts variants can be played by two people on the same device, with their rules: compulsory captures, crowning, end of the game and draws. Chess only shows the starting position. There is no computer opponent yet.
 
 Requires Node.js 22.12 or later.
 
@@ -34,13 +34,13 @@ npm test         # tests
 npm run build    # type checking and build into dist/
 ```
 
-Keyboard: Tab to enter the board, arrow keys to change square, Enter or Space to highlight a piece.
+Keyboard: Tab to enter the board, arrow keys to change square, Enter or Space to choose a piece and then its destination.
 
 ## Español
 
-Base de una web con juegos de ajedrez y damas (inglesas, españolas e internacionales). Todo funciona en el navegador, sin servidor ni base de datos.
+Web con juegos de ajedrez y damas (inglesas, españolas e internacionales). Todo funciona en el navegador, sin servidor ni base de datos.
 
-Esta primera fase muestra los tableros con las piezas en su posición inicial y permite resaltar una pieza. Las reglas, los movimientos y el rival automático todavía no están programados.
+Las tres variantes de damas permiten jugar a dos personas en el mismo dispositivo, con sus reglas: capturas obligatorias, coronación, final de partida y tablas. El ajedrez solo muestra la posición inicial. Todavía no hay rival automático.
 
 Requiere Node.js 22.12 o posterior.
 
@@ -51,4 +51,4 @@ npm test         # pruebas
 npm run build    # comprobación de tipos y compilación en dist/
 ```
 
-Teclado: Tab para entrar en el tablero, flechas para cambiar de casilla, Intro o Espacio para resaltar una pieza.
+Teclado: Tab para entrar en el tablero, flechas para cambiar de casilla, Intro o Espacio para elegir una pieza y después su destino.
