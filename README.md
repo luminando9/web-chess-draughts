@@ -1,6 +1,6 @@
-# Échecs et dames · Chess and draughts · Ajedrez y damas
+# Échecs et dames · Chess and Draughts · Ajedrez y damas
 
-**[Jouer en ligne](https://luminando9.github.io/web-chess-draughts/)** · **[Play online](https://luminando9.github.io/web-chess-draughts/)** · **[Jugar en línea](https://luminando9.github.io/web-chess-draughts/)**
+**[Jouer en ligne](https://luminando9.github.io/web-chess-draughts/fr/)** · **[Play online](https://luminando9.github.io/web-chess-draughts/)** · **[Jugar en línea](https://luminando9.github.io/web-chess-draughts/es/)**
 
 [Français](#français) · [English](#english) · [Español](#español)
 
@@ -23,6 +23,8 @@ Au clavier : Tab pour entrer dans le plateau, flèches pour changer de case, Ent
 
 Le thème peut être clair, sombre ou automatique, et le navigateur retient ce choix.
 
+Le jeu s'installe comme une application sur Android, iPhone et ordinateur, et fonctionne sans connexion après la première visite.
+
 La police Alegreya Sans, incluse dans `public/fonts`, est distribuée sous licence [SIL OFL 1.1](public/fonts/OFL.txt).
 
 ## English
@@ -44,6 +46,8 @@ Keyboard: Tab to enter the board, arrow keys to change square, Enter or Space to
 
 The theme can be light, dark or automatic, and the browser remembers the choice.
 
+The game can be installed as an app on Android, iPhone and computers, and works offline after the first visit.
+
 The Alegreya Sans font, included in `public/fonts`, is distributed under the [SIL OFL 1.1](public/fonts/OFL.txt) licence.
 
 ## Español
@@ -64,5 +68,7 @@ npm run build    # comprobación de tipos y compilación en dist/
 Teclado: Tab para entrar en el tablero, flechas para cambiar de casilla, Intro o Espacio para elegir una pieza y después su destino.
 
 El tema puede ser claro, oscuro o automático, y el navegador recuerda la elección.
+
+El juego se puede instalar como aplicación en Android, iPhone y ordenador, y funciona sin conexión tras la primera visita.
 
 La fuente Alegreya Sans, incluida en `public/fonts`, se distribuye con licencia [SIL OFL 1.1](public/fonts/OFL.txt).

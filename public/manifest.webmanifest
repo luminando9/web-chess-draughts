@@ -1,0 +1,19 @@
+{
+  "id": "/web-chess-draughts/",
+  "name": "Chess and Draughts",
+  "short_name": "Chess and Draughts",
+  "description": "Chess and English, Spanish and international draughts, for two or against the computer.",
+  "lang": "en",
+  "start_url": "./?app=en",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dce4e7",
+  "theme_color": "#5b7f95",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

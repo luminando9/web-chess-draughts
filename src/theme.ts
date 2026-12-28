@@ -36,6 +36,9 @@ export function startTheme(): { readonly choice: () => ThemeChoice; readonly cha
   let choice = readThemeChoice();
   const apply = () => {
     document.documentElement.dataset.theme = resolveTheme(choice, system.matches);
+    // Gives the system bars of phones the colour of the page.
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   };
   system.addEventListener('change', apply);
   apply();

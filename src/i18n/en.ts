@@ -1,12 +1,18 @@
 import type { Messages } from './fr';
 
 export const en: Messages = {
-  'app.title': 'Chess and draughts',
+  'app.title': 'Chess and Draughts',
   'app.language': 'Language',
   'theme.label': 'Theme',
   'theme.light': 'Light',
   'theme.dark': 'Dark',
   'theme.auto': 'Automatic',
+  'install.button': 'Install',
+  'install.title': 'Install on iPhone or iPad',
+  'install.step1': 'Tap Share in the browser. The button may be inside the “…” menu.',
+  'install.step2': 'Choose “Add to Home Screen”.',
+  'install.step3': 'Tap “Add”.',
+  'install.close': 'Close',
   'menu.choose': 'Choose a game',
   'game.back': 'Back to menu',
   'game.new': 'New game',

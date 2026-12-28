@@ -6,8 +6,6 @@ export type { MessageKey };
 export type Language = 'fr' | 'en' | 'es';
 export type Translate = (key: MessageKey) => string;
 
-export const DEFAULT_LANGUAGE: Language = 'fr';
-
 export const LANGUAGES: readonly { readonly code: Language; readonly name: string }[] = [
   { code: 'fr', name: 'Français' },
   { code: 'en', name: 'English' },

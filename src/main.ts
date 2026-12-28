@@ -1,13 +1,26 @@
 import './style.css';
 import { thinkInWorker } from './ai/thinker';
+import { PAGES } from './i18n/page';
+import { detectLanguage, pathAfterChoosing, readLanguage, saveLanguage } from './language';
+import { createInstallButton } from './install';
 import { createGameView } from './game-view';
 import { GAMES, type GameId } from './games';
-import { DEFAULT_LANGUAGE, LANGUAGES, translator } from './i18n';
+import { LANGUAGES, translator } from './i18n';
 import { createMenu } from './menu/menu';
 import { createMatch, type Match } from './match';
 import { startTheme, THEME_CHOICES } from './theme';
+import { startUpdates, type Updates } from './updates';
 
-let language = DEFAULT_LANGUAGE;
+const BASE = import.meta.env.BASE_URL;
+
+let language = detectLanguage({
+  path: location.pathname,
+  search: location.search,
+  base: BASE,
+  saved: readLanguage(),
+  device: navigator.languages[0] ?? navigator.language,
+});
+let updates: Updates | null = null;
 let current: { readonly id: GameId; readonly match: Match } | null = null;
 
 // The header stays in place so that the language selector keeps the focus.
@@ -24,7 +37,10 @@ for (const { code, name } of LANGUAGES) {
 }
 languageSelect.value = language;
 languageSelect.addEventListener('change', () => {
-  language = LANGUAGES.find(({ code }) => code === languageSelect.value)?.code ?? DEFAULT_LANGUAGE;
+  language = LANGUAGES.find(({ code }) => code === languageSelect.value)?.code ?? language;
+  saveLanguage(language);
+  const path = pathAfterChoosing(language, location.pathname, BASE);
+  if (path !== location.pathname) history.replaceState(null, '', path);
   render();
 });
 languageLabel.append(languageText, languageSelect);
@@ -53,6 +69,8 @@ function closeGame(): void {
   current = null;
   render();
   content.querySelector<HTMLElement>(`[data-game="${id}"]`)?.focus();
+  updates?.apply();
+  updates?.check();
 }
 
 function openGame(id: GameId): void {
@@ -65,13 +83,43 @@ function render(): void {
   const t = translator(language);
   document.documentElement.lang = language;
   document.title = t('app.title');
+  // The installed game takes its name from these.
+  manifest.href = BASE + PAGES[language].manifest;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', PAGES[language].title);
   title.textContent = t('app.title');
   languageText.textContent = t('app.language');
   themeText.textContent = t('theme.label');
   for (const { choice, option } of themeOptions) option.textContent = t(`theme.${choice}`);
   header.classList.toggle('in-game', current !== null);
+  install.translate(t);
+  install.element.hidden = current !== null;
   content.replaceChildren(current ? createGameView(current.id, current.match, t, closeGame) : createMenu(t, openGame));
 }
 
-document.querySelector('#app')?.append(header, content);
+// Not in index.html: the browser could read the English one before the language is known.
+const manifest = document.createElement('link');
+manifest.rel = 'manifest';
+
+const install = createInstallButton();
+document.querySelector('#app')?.append(header, content, install.element);
 render();
+document.head.append(manifest);
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  startUpdates({
+    container: navigator.serviceWorker,
+    url: `${BASE}service-worker.js`,
+    isBusy: () => current !== null,
+    reload: () => location.reload(),
+  }).then(
+    (started) => {
+      updates = started;
+      // An installed game can stay open for days without being loaded again.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') started.check();
+      });
+    },
+    // The game works the same without it, but only online.
+    () => {},
+  );
+}

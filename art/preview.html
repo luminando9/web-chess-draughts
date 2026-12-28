@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- Source of public/preview*.png: open at 1200 x 630 and take a screenshot. Add #fr or #es for those languages. -->
+<html lang="en">
+  <meta charset="UTF-8" />
+  <style>
+    @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../public/fonts/alegreya-sans-latin-400-normal.woff2'); }
+    @font-face { font-family: 'Alegreya Sans'; font-weight: 800; src: url('../public/fonts/alegreya-sans-latin-800-normal.woff2'); }
+    body { position: relative; width: 1200px; height: 630px; margin: 0; overflow: hidden; background: #dce4e7; color: #1c2430; font-family: 'Alegreya Sans'; }
+    .text { position: absolute; left: 72px; top: 0; width: 460px; height: 630px; display: flex; flex-direction: column; justify-content: center; }
+    h1 { margin: 0; font-size: 112px; font-weight: 800; line-height: 0.95; }
+    p { margin: 32px 0 0; font-size: 38px; line-height: 1.25; }
+    .board { position: absolute; left: 560px; top: -36px; display: grid; grid-template-columns: repeat(5, 140px); border: 6px solid #1c2430; }
+    .board div { width: 140px; height: 140px; }
+    .light { background: #f1f4f1; } .dark { background: #5b7f95; } .on { background: #f2b632; }
+    .piece { display: block; width: 100%; height: 100%; padding: 4%; box-sizing: border-box; overflow: visible; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+    .white { fill: #fff; stroke: #1c2430; } .black { fill: #1c2430; stroke: #c3d0d7; stroke-width: 3; } .line { fill: none; } .crown { fill: #f2b632; }
+  </style>
+  <div class="text">
+    <h1>Chess and Draughts</h1>
+    <p>For two or against the computer, even offline.</p>
+  </div>
+  <div class="board">
+<div class="light"></div>
+<div class="dark"><svg class="piece black" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="line" cx="50" cy="50" r="35" stroke-dasharray="2 9" stroke-linecap="butt" stroke-width="7"/><circle cx="50" cy="50" r="25"/></svg></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece black" viewBox="0 0 100 100" aria-hidden="true"><path d="M33 78c6-7 9-16 9-27h16c0 11 3 20 9 27Z"/><path d="M46 6h8v6h6v8h-6v8h-8v-8h-6v-8h6Z"/><path d="M38 47 30 28c7-4 33-4 40 0l-8 19Z"/><path d="M35 53h30v-6H35Z"/><path d="M22 91v-7c0-4 3-6 7-6h42c4 0 7 2 7 6v7Z"/></svg></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece black" viewBox="0 0 100 100" aria-hidden="true"><path d="M33 78c4-8 5-18 5-29h24c0 11 1 21 5 29Z"/><path d="M30 49V24h10v8h5v-8h10v8h5v-8h10v25Z"/><path d="M22 91v-7c0-4 3-6 7-6h42c4 0 7 2 7 6v7Z"/></svg></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece black" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="line" cx="50" cy="50" r="35" stroke-dasharray="2 9" stroke-linecap="butt" stroke-width="7"/><circle cx="50" cy="50" r="25"/></svg></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece black" viewBox="0 0 100 100" aria-hidden="true"><path d="M33 78c6-7 9-16 9-27h16c0 11 3 20 9 27Z"/><path d="M38 47 26 20l13 11 4-17 7 15 7-15 4 17 13-11-12 27Z"/><path d="M35 53h30v-6H35Z"/><circle cx="26" cy="19" r="4"/><circle cx="43" cy="13" r="4"/><circle cx="57" cy="13" r="4"/><circle cx="74" cy="19" r="4"/><path d="M22 91v-7c0-4 3-6 7-6h42c4 0 7 2 7 6v7Z"/></svg></div>
+<div class="light"></div>
+<div class="dark"></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece black" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="62" r="34"/><path d="M16 38v24M84 38v24"/><circle cx="50" cy="38" r="34"/><circle class="line" cx="50" cy="38" r="28" stroke-dasharray="2 9" stroke-linecap="butt" stroke-width="6"/><circle cx="50" cy="38" r="19"/><circle class="crown" cx="50" cy="38" r="9"/></svg></div>
+<div class="light"></div>
+<div class="dark"></div>
+<div class="light"></div>
+<div class="dark on"><svg class="piece white" viewBox="0 0 100 100" aria-hidden="true"><path d="M32 78c0-15 17-19 16-32l-13 8c-4 2-8 0-10-4l-2-4 13-19 2-14 12 9c20 3 28 22 22 56Z"/><circle cx="44" cy="32" r="1.5"/><path d="M22 91v-7c0-4 3-6 7-6h42c4 0 7 2 7 6v7Z"/></svg></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece white" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="line" cx="50" cy="50" r="35" stroke-dasharray="2 9" stroke-linecap="butt" stroke-width="7"/><circle cx="50" cy="50" r="25"/></svg></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece white" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle class="line" cx="50" cy="50" r="35" stroke-dasharray="2 9" stroke-linecap="butt" stroke-width="7"/><circle cx="50" cy="50" r="25"/></svg></div>
+<div class="light"></div>
+<div class="dark"><svg class="piece white" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="62" r="34"/><path d="M16 38v24M84 38v24"/><circle cx="50" cy="38" r="34"/><circle class="line" cx="50" cy="38" r="28" stroke-dasharray="2 9" stroke-linecap="butt" stroke-width="6"/><circle cx="50" cy="38" r="19"/><circle class="crown" cx="50" cy="38" r="9"/></svg></div>
+<div class="light"><svg class="piece white" viewBox="0 0 100 100" aria-hidden="true"><path d="M33 78c6-7 9-16 9-27h16c0 11 3 20 9 27Z"/><path d="M46 6h8v6h6v8h-6v8h-8v-8h-6v-8h6Z"/><path d="M38 47 30 28c7-4 33-4 40 0l-8 19Z"/><path d="M35 53h30v-6H35Z"/><path d="M22 91v-7c0-4 3-6 7-6h42c4 0 7 2 7 6v7Z"/></svg></div>
+  </div>
+  <script>
+    const texts = {
+      '#fr': ['Échecs et dames', 'À deux ou contre l’ordinateur, même sans connexion.'],
+      '#es': ['Ajedrez y damas', 'Para dos o contra el ordenador, incluso sin conexión.'],
+    }[location.hash];
+    if (texts) {
+      document.documentElement.lang = location.hash.slice(1);
+      document.querySelector('h1').textContent = texts[0];
+      document.querySelector('p').textContent = texts[1];
+    }
+  </script>
+</html>
