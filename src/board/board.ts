@@ -1,5 +1,5 @@
 import { isDarkSquare, sameSquare, squareName } from './geometry';
-import type { BoardContent, Mark, Orientation, Square } from './types';
+import type { BoardContent, BoardPiece, Mark, Orientation, Square } from './types';
 
 export interface BoardOptions {
   readonly size: number;
@@ -19,6 +19,32 @@ export interface Board {
 }
 
 const MARKS: readonly Mark[] = ['movable', 'target', 'removed'];
+const SLIDE_MS = 180;
+
+function squareClass(size: number, orientation: Orientation, square: Square): string {
+  return `square ${isDarkSquare(size, orientation, square) ? 'dark' : 'light'}`;
+}
+
+/** A small, purely visual board without interaction. */
+export function createBoardPreview(
+  size: number,
+  orientation: Orientation,
+  pieces: readonly BoardPiece[],
+): HTMLElement {
+  const board = document.createElement('span');
+  board.className = 'board';
+  board.style.setProperty('--size', String(size));
+  board.setAttribute('aria-hidden', 'true');
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      const cell = document.createElement('span');
+      cell.className = squareClass(size, orientation, { row, col });
+      cell.innerHTML = pieces.find((piece) => piece.row === row && piece.col === col)?.svg ?? '';
+      board.append(cell);
+    }
+  }
+  return board;
+}
 
 /** Draws a board and handles clicks and keyboard focus. Contains no game rules. */
 export function createBoard(options: BoardOptions): Board {
@@ -32,7 +58,7 @@ export function createBoard(options: BoardOptions): Board {
   board.setAttribute('role', 'grid');
   board.setAttribute('aria-label', options.label);
 
-  function update({ pieces, selected, marks }: BoardContent): void {
+  function draw({ pieces, selected, marks }: BoardContent): void {
     const indexOf = ({ row, col }: Square) => row * size + col;
     const pieceAt = new Map(pieces.map((piece) => [indexOf(piece), piece]));
     const markAt = new Map(marks.map((marked) => [indexOf(marked), marked.mark]));
@@ -53,6 +79,28 @@ export function createBoard(options: BoardOptions): Board {
       if (piece) cell.setAttribute('aria-selected', String(sameSquare(square, selected)));
       else cell.removeAttribute('aria-selected');
     });
+  }
+
+  function slide(from: Square, to: Square): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cell = cells[to.row * size + to.col];
+    const piece = cell?.querySelector('.piece');
+    if (!cell || !piece) return;
+    const { width, height } = cell.getBoundingClientRect();
+    const start = `translate(${(from.col - to.col) * width}px, ${(from.row - to.row) * height}px)`;
+    cell.classList.add('sliding');
+    const animation = piece.animate([{ transform: start }, { transform: 'none' }], {
+      duration: SLIDE_MS,
+      easing: 'ease-out',
+    });
+    const stop = () => cell.classList.remove('sliding');
+    animation.addEventListener('finish', stop);
+    animation.addEventListener('cancel', stop);
+  }
+
+  function update(content: BoardContent): void {
+    draw(content);
+    if (content.slide) slide(content.slide.from, content.slide.to);
   }
 
   // Only one square is in the tab order; the arrow keys move between squares.
@@ -99,7 +147,7 @@ export function createBoard(options: BoardOptions): Board {
     for (let col = 0; col < size; col++) {
       const square = { row, col };
       const cell = document.createElement('div');
-      cell.className = `square ${isDarkSquare(size, orientation, square) ? 'dark' : 'light'}`;
+      cell.className = squareClass(size, orientation, square);
       cell.setAttribute('role', 'gridcell');
       cell.addEventListener('click', () => onActivate(square));
       cell.addEventListener('focus', () => makeTabStop(square));
@@ -111,6 +159,6 @@ export function createBoard(options: BoardOptions): Board {
   }
 
   makeTabStop(options.content.selected ?? { row: size - 1, col: 0 });
-  update(options.content);
+  draw(options.content);
   return { element: board, update };
 }

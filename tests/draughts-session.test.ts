@@ -23,6 +23,7 @@ function open(white: string, black: string) {
       const { selected } = session.content(t);
       return selected && squareName(8, selected);
     },
+    player: (color: 'white' | 'black') => session.play?.players(t)[color],
     status: () => session.play?.status(t),
     restart: () => session.play?.restart(),
   };
@@ -62,6 +63,21 @@ describe('playing draughts with clicks', () => {
     game.click('g7');
     expect(game.pieces()).toEqual(['a1 white man', 'a7 black man', 'g7 white man']);
     expect(game.status()).toBe('Black to move.');
+  });
+
+  it('shows whose turn it is and what each player has captured', () => {
+    const game = open('c3 a1', 'd4 Kf6 a7');
+    expect(game.player('white')).toMatchObject({ active: true, urgent: true, note: 'You must capture.' });
+    expect(game.player('black')).toMatchObject({ active: false, note: '' });
+    game.click('c3');
+    game.click('e5');
+    expect(game.player('white')?.taken).toHaveLength(0);
+    game.click('g7');
+    expect(game.player('white')?.taken).toHaveLength(2);
+    expect(game.player('white')?.takenLabel).toBe('Captured pieces: 2');
+    expect(game.player('black')).toMatchObject({ active: true, urgent: false, taken: [] });
+    game.restart();
+    expect(game.player('white')?.taken).toHaveLength(0);
   });
 
   it('announces the winner, stops the game and can start again', () => {

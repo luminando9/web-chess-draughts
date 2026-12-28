@@ -25,4 +25,6 @@ export interface BoardContent {
   readonly pieces: readonly BoardPiece[];
   readonly selected: Square | null;
   readonly marks: readonly MarkedSquare[];
+  /** The step just taken, shown as a piece sliding between two squares. */
+  readonly slide?: { readonly from: Square; readonly to: Square } | null;
 }

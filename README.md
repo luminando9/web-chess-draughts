@@ -19,6 +19,8 @@ npm run build    # vérification des types et compilation dans dist/
 
 Au clavier : Tab pour entrer dans le plateau, flèches pour changer de case, Entrée ou Espace pour choisir une pièce, puis sa destination.
 
+La police Alegreya Sans, incluse dans `public/fonts`, est distribuée sous licence [SIL OFL 1.1](public/fonts/OFL.txt).
+
 ## English
 
 Website for playing chess and draughts (English, Spanish and international). Everything runs in the browser, with no server or database.
@@ -36,6 +38,8 @@ npm run build    # type checking and build into dist/
 
 Keyboard: Tab to enter the board, arrow keys to change square, Enter or Space to choose a piece and then its destination.
 
+The Alegreya Sans font, included in `public/fonts`, is distributed under the [SIL OFL 1.1](public/fonts/OFL.txt) licence.
+
 ## Español
 
 Web con juegos de ajedrez y damas (inglesas, españolas e internacionales). Todo funciona en el navegador, sin servidor ni base de datos.
@@ -52,3 +56,5 @@ npm run build    # comprobación de tipos y compilación en dist/
 ```
 
 Teclado: Tab para entrar en el tablero, flechas para cambiar de casilla, Intro o Espacio para elegir una pieza y después su destino.
+
+La fuente Alegreya Sans, incluida en `public/fonts`, se distribuye con licencia [SIL OFL 1.1](public/fonts/OFL.txt).

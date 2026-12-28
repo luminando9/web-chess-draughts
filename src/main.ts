@@ -3,7 +3,7 @@ import { createBoard } from './board/board';
 import { GAMES, type GameId } from './games';
 import { DEFAULT_LANGUAGE, LANGUAGES, translator, type Translate } from './i18n';
 import { createMenu } from './menu/menu';
-import type { GameSession } from './session';
+import type { GameSession, PlayerView } from './session';
 
 let language = DEFAULT_LANGUAGE;
 let current: { readonly id: GameId; readonly session: GameSession } | null = null;
@@ -30,6 +30,29 @@ header.append(title, languageLabel);
 
 const content = document.createElement('main');
 
+function createPlayer(color: 'white' | 'black') {
+  const element = document.createElement('div');
+  const [icon, name, note, taken] = ['player-icon', 'player-name', 'player-note', 'taken'].map((className) => {
+    const part = document.createElement('span');
+    part.className = className;
+    element.append(part);
+    return part;
+  }) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  taken.setAttribute('role', 'img');
+
+  function update(player: PlayerView): void {
+    element.className = `player ${color}`;
+    element.classList.toggle('active', player.active);
+    icon.innerHTML = player.icon;
+    name.textContent = player.name;
+    note.textContent = player.note;
+    note.classList.toggle('urgent', player.urgent);
+    taken.innerHTML = player.taken.join('');
+    taken.setAttribute('aria-label', player.takenLabel);
+  }
+  return { element, update };
+}
+
 function createGameView(id: GameId, session: GameSession, t: Translate): HTMLElement {
   const game = GAMES[id];
   const { play } = session;
@@ -39,7 +62,7 @@ function createGameView(id: GameId, session: GameSession, t: Translate): HTMLEle
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'back';
-  back.textContent = `← ${t('game.back')}`;
+  back.textContent = t('game.back');
   back.addEventListener('click', () => {
     current = null;
     render();
@@ -52,7 +75,6 @@ function createGameView(id: GameId, session: GameSession, t: Translate): HTMLEle
   view.append(back, heading);
 
   const status = document.createElement('p');
-  status.className = 'status';
   status.setAttribute('role', 'status');
 
   const board = createBoard({
@@ -72,27 +94,41 @@ function createGameView(id: GameId, session: GameSession, t: Translate): HTMLEle
     },
   });
 
-  function refresh(): void {
-    board.update(session.content(t));
-    const message = play?.status(t) ?? '';
+  const black = createPlayer('black');
+  const white = createPlayer('white');
+  const restart = document.createElement('button');
+
+  function refreshPlay(): void {
+    if (!play) return;
+    const players = play.players(t);
+    black.update(players.black);
+    white.update(players.white);
+    const finished = play.finished();
+    restart.className = finished ? 'new-game finished' : 'new-game';
+    // During the game the players' strips show this; screen readers still get the full message.
+    status.className = finished ? 'result' : 'visually-hidden';
+    const message = play.status(t);
     // Rewriting the same text could make screen readers repeat it.
     if (status.textContent !== message) status.textContent = message;
   }
 
+  function refresh(): void {
+    board.update(session.content(t));
+    refreshPlay();
+  }
+
   if (play) {
-    const restart = document.createElement('button');
     restart.type = 'button';
-    restart.className = 'new-game';
     restart.textContent = t('game.new');
     restart.addEventListener('click', () => {
       play.restart();
       refresh();
     });
-    status.textContent = play.status(t);
-    view.append(restart, status);
+    refreshPlay();
+    view.append(black.element, board.element, white.element, status, restart);
+  } else {
+    view.append(board.element);
   }
-
-  view.append(board.element);
   return view;
 }
 

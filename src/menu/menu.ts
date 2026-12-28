@@ -1,41 +1,36 @@
+import { createBoardPreview } from '../board/board';
 import { GAMES, type GameId } from '../games';
-import type { MessageKey, Translate } from '../i18n';
+import type { Translate } from '../i18n';
 
-const SECTIONS: readonly { readonly title: MessageKey; readonly games: readonly GameId[] }[] = [
-  { title: 'menu.draughts', games: ['english', 'spanish', 'international'] },
-  { title: 'menu.chess', games: ['chess'] },
-];
+const ORDER: readonly GameId[] = ['english', 'spanish', 'international', 'chess'];
 
+/** Each game is chosen by its own board, set up and ready to play. */
 export function createMenu(t: Translate, onChoose: (game: GameId) => void): HTMLElement {
   const menu = document.createElement('div');
   menu.className = 'menu';
 
   const heading = document.createElement('h1');
   heading.textContent = t('menu.choose');
-  menu.append(heading);
 
-  for (const { title, games } of SECTIONS) {
-    const section = document.createElement('section');
-    const sectionTitle = document.createElement('h2');
-    sectionTitle.textContent = t(title);
-    section.append(sectionTitle);
-
-    for (const id of games) {
-      const { size } = GAMES[id];
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'game-button';
-      button.dataset.game = id;
-      const name = document.createElement('span');
-      name.textContent = t(`game.${id}`);
-      const dimensions = document.createElement('span');
-      dimensions.className = 'dimensions';
-      dimensions.textContent = `${size} × ${size}`;
-      button.append(name, ' ', dimensions);
-      button.addEventListener('click', () => onChoose(id));
-      section.append(button);
-    }
-    menu.append(section);
+  const games = document.createElement('div');
+  games.className = 'menu-games';
+  for (const id of ORDER) {
+    const { size, orientation, createSession } = GAMES[id];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'game-button';
+    button.dataset.game = id;
+    const name = document.createElement('span');
+    name.className = 'game-name';
+    name.textContent = t(`game.${id}`);
+    const dimensions = document.createElement('span');
+    dimensions.textContent = `${size} × ${size}`;
+    const preview = createBoardPreview(size, orientation, createSession().content(t).pieces);
+    button.append(preview, name, ' ', dimensions);
+    button.addEventListener('click', () => onChoose(id));
+    games.append(button);
   }
+
+  menu.append(heading, games);
   return menu;
 }
