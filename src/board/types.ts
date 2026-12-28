@@ -14,7 +14,7 @@ export interface BoardPiece extends Square {
 }
 
 /** Ways to mark a square. The board shows them without knowing why they apply. */
-export type Mark = 'movable' | 'target' | 'capture' | 'removed' | 'check';
+export type Mark = 'movable' | 'target' | 'capture' | 'removed' | 'check' | 'last';
 
 export interface MarkedSquare extends Square {
   readonly mark: Mark;

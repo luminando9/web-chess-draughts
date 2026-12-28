@@ -95,7 +95,7 @@ describe('optional clock', () => {
     game.wait(30);
     expect(game.clock()?.times()?.white.text).toBe('3:00');
     game.click('e2', 'e4');
-    expect(game.clock()?.canChange()).toBe(false);
+    expect(game.session.started()).toBe(true);
     game.clock()?.changeSetting('none');
     game.wait(10);
     game.click('e7', 'e5');
@@ -123,7 +123,7 @@ describe('optional clock', () => {
     expect(game.status()).toBe('Checkmate. Black wins.');
     game.session.restart();
     expect(game.clock()?.setting()).toBe('5+0');
-    expect(game.clock()?.canChange()).toBe(true);
+    expect(game.session.started()).toBe(false);
     expect(game.clock()?.times()?.white.text).toBe('5:00');
   });
 });

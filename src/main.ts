@@ -1,12 +1,13 @@
 import './style.css';
+import { thinkInWorker } from './ai/thinker';
 import { createGameView } from './game-view';
 import { GAMES, type GameId } from './games';
 import { DEFAULT_LANGUAGE, LANGUAGES, translator } from './i18n';
 import { createMenu } from './menu/menu';
-import type { GameSession } from './session';
+import { createMatch, type Match } from './match';
 
 let language = DEFAULT_LANGUAGE;
-let current: { readonly id: GameId; readonly session: GameSession } | null = null;
+let current: { readonly id: GameId; readonly match: Match } | null = null;
 
 // The header stays in place so that the language selector keeps the focus.
 const header = document.createElement('header');
@@ -32,13 +33,14 @@ const content = document.createElement('main');
 
 function closeGame(): void {
   const id = current?.id;
+  current?.match.dispose();
   current = null;
   render();
   content.querySelector<HTMLElement>(`[data-game="${id}"]`)?.focus();
 }
 
 function openGame(id: GameId): void {
-  current = { id, session: GAMES[id].createSession() };
+  current = { id, match: createMatch(GAMES[id].createSession(), thinkInWorker) };
   render();
   content.querySelector<HTMLElement>('h1')?.focus();
 }
@@ -49,7 +51,7 @@ function render(): void {
   document.title = t('app.title');
   title.textContent = t('app.title');
   languageText.textContent = t('app.language');
-  content.replaceChildren(current ? createGameView(current.id, current.session, t, closeGame) : createMenu(t, openGame));
+  content.replaceChildren(current ? createGameView(current.id, current.match, t, closeGame) : createMenu(t, openGame));
 }
 
 document.querySelector('#app')?.append(header, content);

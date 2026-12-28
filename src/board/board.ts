@@ -16,11 +16,13 @@ export interface Board {
   readonly element: HTMLElement;
   /** Redraws in place, so that keyboard focus is not lost. */
   readonly update: (content: BoardContent) => void;
+  /** Turns the board around, which does not change the colour of its corners. */
+  readonly setFlipped: (flipped: boolean) => void;
   /** Returns keyboard focus to the last square used. */
   readonly focus: () => void;
 }
 
-const MARKS: readonly Mark[] = ['check', 'movable', 'target', 'capture', 'removed'];
+const MARKS: readonly Mark[] = ['last', 'check', 'movable', 'target', 'capture', 'removed'];
 const SLIDE_MS = 180;
 
 function squareClass(size: number, orientation: Orientation, square: Square): string {
@@ -52,6 +54,8 @@ export function createBoardPreview(
 export function createBoard(options: BoardOptions): Board {
   const { size, orientation, onActivate } = options;
   const cells: HTMLElement[] = [];
+  const rows: HTMLElement[] = [];
+  let isFlipped = false;
   const drawnSvg: string[] = [];
 
   const board = document.createElement('div');
@@ -88,7 +92,8 @@ export function createBoard(options: BoardOptions): Board {
     const piece = cell?.querySelector('.piece');
     if (!cell || !piece) return;
     const { width, height } = cell.getBoundingClientRect();
-    const start = `translate(${(from.col - to.col) * width}px, ${(from.row - to.row) * height}px)`;
+    const sign = isFlipped ? -1 : 1;
+    const start = `translate(${sign * (from.col - to.col) * width}px, ${sign * (from.row - to.row) * height}px)`;
     cell.classList.add('sliding');
     const animation = piece.animate([{ transform: start }, { transform: 'none' }], {
       duration: SLIDE_MS,
@@ -104,6 +109,17 @@ export function createBoard(options: BoardOptions): Board {
     for (const { from, to } of content.slides ?? []) slide(from, to);
   }
 
+  function setFlipped(flipped: boolean): void {
+    if (flipped === isFlipped) return;
+    isFlipped = flipped;
+    // Reordering the elements keeps reading order and appearance the same.
+    for (const row of rows) row.replaceChildren(...[...row.children].reverse());
+    board.replaceChildren(...[...board.children].reverse());
+    makeTabStop(bottomLeft());
+  }
+
+  const bottomLeft = (): Square => (isFlipped ? { row: 0, col: size - 1 } : { row: size - 1, col: 0 });
+
   // Only one square is in the tab order; the arrow keys move between squares.
   function makeTabStop(square: Square): void {
     const target = square.row * size + square.col;
@@ -114,19 +130,20 @@ export function createBoard(options: BoardOptions): Board {
 
   function onKeyDown(event: KeyboardEvent, { row, col }: Square): void {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
+    const step = isFlipped ? -1 : 1;
     let next: Square;
     switch (event.key) {
       case 'ArrowUp':
-        next = { row: row - 1, col };
+        next = { row: row - step, col };
         break;
       case 'ArrowDown':
-        next = { row: row + 1, col };
+        next = { row: row + step, col };
         break;
       case 'ArrowLeft':
-        next = { row, col: col - 1 };
+        next = { row, col: col - step };
         break;
       case 'ArrowRight':
-        next = { row, col: col + 1 };
+        next = { row, col: col + step };
         break;
       case 'Enter':
       case ' ':
@@ -156,10 +173,11 @@ export function createBoard(options: BoardOptions): Board {
       cells.push(cell);
       rowElement.append(cell);
     }
+    rows.push(rowElement);
     board.append(rowElement);
   }
 
-  makeTabStop(options.content.selected ?? { row: size - 1, col: 0 });
+  makeTabStop(options.content.selected ?? bottomLeft());
   draw(options.content);
-  return { element: board, update, focus: () => cells.find((cell) => cell.tabIndex === 0)?.focus() };
+  return { element: board, update, setFlipped, focus: () => cells.find((cell) => cell.tabIndex === 0)?.focus() };
 }

@@ -181,9 +181,15 @@ export function applyMove(position: Position, move: Move): Position {
   };
 }
 
+/** Moves that follow how each piece moves but may leave the player's own king in check. */
+export function pseudoLegalMoves(position: Position): Move[] {
+  return position.squares.flatMap((piece, from) =>
+    piece?.color === position.turn ? pieceMoves(position, from, piece) : [],
+  );
+}
+
 export function legalMoves(position: Position): Move[] {
-  const { squares, turn } = position;
-  return squares
-    .flatMap((piece, from) => (piece?.color === turn ? pieceMoves(position, from, piece) : []))
-    .filter((move) => !isInCheck(applyMove(position, move).squares, turn));
+  return pseudoLegalMoves(position).filter(
+    (move) => !isInCheck(applyMove(position, move).squares, position.turn),
+  );
 }

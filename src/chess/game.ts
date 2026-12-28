@@ -21,20 +21,27 @@ export interface ChessState {
 
 const QUIET_TURNS_LIMIT = 100;
 
+const LETTERS = { king: 'k', queen: 'q', rook: 'r', bishop: 'b', knight: 'n', pawn: 'p' } as const;
+const CAPITALS = { king: 'K', queen: 'Q', rook: 'R', bishop: 'B', knight: 'N', pawn: 'P' } as const;
+
+/** Short text that identifies a position. */
+export function positionKey({ squares, turn, castling, enPassant }: Position): string {
+  let key = turn === 'white' ? 'w' : 'b';
+  for (const piece of squares) {
+    key += piece ? (piece.color === 'white' ? CAPITALS : LETTERS)[piece.kind] : '.';
+  }
+  const { white, black } = castling;
+  return `${key}${+white.king}${+white.queen}${+black.king}${+black.queen}${enPassant ?? ''}`;
+}
+
 /** Positions are the same when the same moves are possible, so en passant counts only if legal. */
-function positionKey({ squares, turn, castling, enPassant }: Position, moves: readonly Move[]): string {
+function repetitionKey(position: Position, moves: readonly Move[]): string {
   const canTakeEnPassant = moves.some(({ to, captured }) => captured !== null && captured !== to);
-  return JSON.stringify([
-    squares.map((piece) => (piece ? `${piece.color[0]}${piece.kind}` : '')),
-    turn,
-    castling.white,
-    castling.black,
-    canTakeEnPassant ? enPassant : null,
-  ]);
+  return positionKey(canTakeEnPassant ? position : { ...position, enPassant: null });
 }
 
 /** Whether checkmate is impossible: bare kings, one minor piece, or bishops all on one colour. */
-function isMaterialInsufficient(squares: Squares): boolean {
+export function isMaterialInsufficient(squares: Squares): boolean {
   const others = squares.flatMap((piece, square) => (piece && piece.kind !== 'king' ? [{ kind: piece.kind, square }] : []));
   if (others.length === 0) return true;
   if (others.length === 1) return others[0]?.kind === 'bishop' || others[0]?.kind === 'knight';
@@ -53,7 +60,7 @@ function evaluate(position: Position, previous: ReadonlyMap<string, number>, qui
   const { squares, turn } = position;
   const moves = legalMoves(position);
   const inCheck = isInCheck(squares, turn);
-  const key = positionKey(position, moves);
+  const key = repetitionKey(position, moves);
   const timesSeen = (previous.get(key) ?? 0) + 1;
   const occurrences = new Map(previous).set(key, timesSeen);
 

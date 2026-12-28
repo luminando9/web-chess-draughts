@@ -16,6 +16,7 @@ export function createDraughtsSession(
   /** Selected square, followed by the landing squares already chosen. */
   let path: number[] = [];
   let taken: Piece[] = [];
+  let started = false;
   let slide: { from: Square; to: Square } | null = null;
 
   const toSquare = (index: number): Square => ({ row: Math.floor(index / size), col: index % size });
@@ -43,6 +44,20 @@ export function createDraughtsSession(
       shown[from] = null;
     }
     return shown;
+  }
+
+  /** Moves the selected piece to its next landing square, and ends the turn if the move is complete. */
+  function advance(to: number): void {
+    const from = path.at(-1);
+    if (from === undefined) return;
+    path = [...path, to];
+    slide = { from: toSquare(from), to: toSquare(to) };
+    started = true;
+    const finished = candidates().find((move) => move.path.length === path.length);
+    if (!finished) return;
+    taken = [...taken, ...finished.captured.flatMap((square) => state.position[square] ?? [])];
+    state = playMove(variant, state, finished);
+    path = [];
   }
 
   const mustCapture = () => state.moves.some((move) => move.captured.length > 0);
@@ -98,17 +113,9 @@ export function createDraughtsSession(
 
     activate: ({ row, col }) => {
       const index = row * size + col;
-      const previous = path.at(-1);
       slide = null;
       if (targets().includes(index)) {
-        path = [...path, index];
-        if (previous !== undefined) slide = { from: toSquare(previous), to: toSquare(index) };
-        const finished = candidates().find((move) => move.path.length === path.length);
-        if (finished) {
-          taken = [...taken, ...finished.captured.flatMap((square) => state.position[square] ?? [])];
-          state = playMove(variant, state, finished);
-          path = [];
-        }
+        advance(index);
       } else if (path.length <= 1 && state.position[index]) {
         // Once a capture has started it has to be finished with the same piece.
         path = path[0] === index ? [] : [index];
@@ -125,9 +132,26 @@ export function createDraughtsSession(
       return messages.join(' ');
     },
     players: (t) => ({ white: player('white', t), black: player('black', t) }),
+    turn: () => (state.result ? null : state.turn),
+    started: () => started,
     finished: () => state.result !== null,
+    aiPosition: () => ({ game: 'draughts', variant, state }),
+    timeLeft: () => null,
+    automaticMove: (index) => {
+      const move = state.moves[index];
+      const [from, ...landings] = move?.path ?? [];
+      if (!move || from === undefined) throw new Error('Illegal move');
+      return {
+        squares: move.path.map(toSquare),
+        steps: landings.map((to, step) => () => {
+          if (step === 0) path = [from];
+          advance(to);
+        }),
+      };
+    },
     restart: () => {
       taken = [];
+      started = false;
       slide = null;
       state = initialState();
       path = [];

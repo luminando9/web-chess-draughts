@@ -231,7 +231,16 @@ h1:focus {
     inset 0 0 0 1px var(--ink);
 }
 
-.square.check {
+.square.last {
+  background: color-mix(in srgb, var(--boxwood) 45%, var(--light-square));
+}
+
+.square.last.dark {
+  background: color-mix(in srgb, var(--boxwood) 45%, var(--slate));
+}
+
+.square.check,
+.square.check.dark {
   background: var(--red);
 }
 
@@ -254,7 +263,8 @@ h1:focus {
   transform: rotate(-45deg);
 }
 
-.square[aria-selected='true'] {
+.square[aria-selected='true'],
+.square.dark[aria-selected='true'] {
   background: var(--boxwood);
 }
 
@@ -427,10 +437,27 @@ h1:focus {
   text-underline-offset: 0.2em;
 }
 
-.clock-setting {
-  display: flex;
+.settings {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.settings label {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
   align-items: center;
   gap: 0.5rem;
+  max-width: 22rem;
+}
+
+.start {
+  justify-self: start;
+  padding: 0 1.25rem;
+  font-weight: 800;
+  color: var(--light-square);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0.25rem;
 }
 
 .new-game {
@@ -465,9 +492,9 @@ h1:focus {
     grid-template:
       'board back' auto
       'board heading' auto
-      'board black' auto
+      'board top' auto
       'board result' 1fr
-      'board white' auto
+      'board bottom' auto
       'board new' auto / var(--board) minmax(0, 18rem);
     gap: 0.75rem 2rem;
     padding-top: 0.75rem;
@@ -487,15 +514,15 @@ h1:focus {
     grid-area: heading;
   }
 
-  .player.black {
-    grid-area: black;
+  .player.top {
+    grid-area: top;
   }
 
-  .player.white {
-    grid-area: white;
+  .player.bottom {
+    grid-area: bottom;
   }
 
-  :is(.result, .choice, .clock-setting) {
+  :is(.result, .choice, .settings) {
     grid-area: result;
     align-self: center;
   }

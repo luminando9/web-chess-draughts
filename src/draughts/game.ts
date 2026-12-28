@@ -20,7 +20,7 @@ export interface DraughtsState {
   readonly endgameTurns: number;
 }
 
-function positionKey(position: Position, turn: Color): string {
+export function positionKey(position: Position, turn: Color): string {
   const squares = position.map((piece) => {
     if (!piece) return '.';
     const letter = piece.color === 'white' ? 'w' : 'b';

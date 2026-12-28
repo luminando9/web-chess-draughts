@@ -1,13 +1,20 @@
 import { createBoard } from './board/board';
 import { GAMES, type GameId } from './games';
+import { LEVELS } from './ai/choose';
+import { squareName } from './board/geometry';
 import type { Translate } from './i18n';
+import type { ColorChoice, Match, Opponent } from './match';
 import { createPlayerStrip } from './player-strip';
-import type { Choice, GameSession } from './session';
+import type { Choice, Color, PlayerView } from './session';
 
 const CLOCK_REFRESH_MS = 100;
 
-/** The screen of a game in progress. It only knows the session, not the game's rules. */
-export function createGameView(id: GameId, session: GameSession, t: Translate, onBack: () => void): HTMLElement {
+const OPPONENTS: readonly Opponent[] = ['human', ...LEVELS];
+const COLORS: readonly ColorChoice[] = ['white', 'black', 'random'];
+
+/** The screen of a game in progress. It only knows the match, not the game's rules. */
+export function createGameView(id: GameId, match: Match, t: Translate, onBack: () => void): HTMLElement {
+  const { session } = match;
   const { size, orientation } = GAMES[id];
   const clock = session.clock?.(t);
   const view = document.createElement('div');
@@ -36,11 +43,12 @@ export function createGameView(id: GameId, session: GameSession, t: Translate, o
       target: t('board.target'),
       capture: t('board.capture'),
       removed: t('board.removed'),
+      last: t('board.last'),
       check: t('board.check'),
     },
-    content: session.content(t),
+    content: match.content(t),
     onActivate: (square) => {
-      session.activate(square);
+      match.activate(square);
       refresh();
     },
   });
@@ -57,23 +65,59 @@ export function createGameView(id: GameId, session: GameSession, t: Translate, o
   restart.type = 'button';
   restart.textContent = t('game.new');
   restart.addEventListener('click', () => {
-    session.restart();
+    match.restart();
     refresh();
   });
 
-  const clockSetting = document.createElement('label');
-  clockSetting.className = 'clock-setting';
-  clockSetting.hidden = true;
-  if (clock) {
+  const settings = document.createElement('div');
+  settings.className = 'settings';
+
+  function addSetting<Value extends string>(
+    label: string,
+    options: readonly { readonly id: Value; readonly label: string }[],
+    current: Value,
+    onChange: (value: Value) => void,
+  ): HTMLElement {
+    const element = document.createElement('label');
+    const text = document.createElement('span');
+    text.textContent = label;
     const select = document.createElement('select');
-    for (const { id: value, label } of clock.settings) select.add(new Option(label, value));
-    select.value = clock.setting();
+    for (const option of options) select.add(new Option(option.label, option.id));
+    select.value = current;
     select.addEventListener('change', () => {
-      clock.changeSetting(select.value);
+      const chosen = options.find((option) => option.id === select.value);
+      if (chosen) onChange(chosen.id);
       refresh();
     });
-    clockSetting.append(t('clock.label'), select);
+    element.append(text, select);
+    settings.append(element);
+    return element;
   }
+
+  addSetting(
+    t('opponent.label'),
+    OPPONENTS.map((value) => ({ id: value, label: t(`opponent.${value}`) })),
+    match.opponent(),
+    match.setOpponent,
+  );
+  const colorSetting = addSetting(
+    t('opponent.yourColor'),
+    COLORS.map((value) => ({ id: value, label: t(value === 'random' ? 'opponent.randomColor' : `player.${value}`) })),
+    match.colorChoice(),
+    match.setColorChoice,
+  );
+  if (clock) addSetting(t('clock.label'), clock.settings, clock.setting(), clock.changeSetting);
+
+  const start = document.createElement('button');
+  start.type = 'button';
+  start.className = 'start';
+  start.textContent = t('opponent.start');
+  start.addEventListener('click', () => {
+    match.start();
+    refresh();
+    board.focus();
+  });
+  settings.append(start);
 
   function showChoice(choice: Choice | null, moveFocus: boolean): void {
     const wasOpen = !choicePanel.hidden;
@@ -89,6 +133,7 @@ export function createGameView(id: GameId, session: GameSession, t: Translate, o
       element.className = className;
       element.addEventListener('click', () => {
         action();
+        match.advance();
         refresh();
       });
       choicePanel.append(element);
@@ -115,24 +160,58 @@ export function createGameView(id: GameId, session: GameSession, t: Translate, o
     white.updateTime(times?.white ?? null);
   }
 
+  /** Adds what only the match knows: which side is the computer and whether play has begun. */
+  function describe(color: Color, player: PlayerView): PlayerView {
+    const isComputer = match.computer() === color;
+    const name = isComputer ? `${player.name} (${t('opponent.computer')})` : player.name;
+    if (match.needsStart()) return { ...player, name, active: false, note: '', urgent: false };
+    if (isComputer && player.active) return { ...player, name, note: t('opponent.thinking'), urgent: false };
+    return { ...player, name };
+  }
+
+  function statusMessage(): string {
+    if (match.needsStart()) return '';
+    if (match.isThinking()) return t('opponent.thinking');
+    const move = match.lastMove().map((square) => squareName(size, square));
+    const message = session.status(t);
+    if (move.length === 0 || session.finished()) return message;
+    return `${t('opponent.computer')}: ${move.join(' – ')}. ${message}`;
+  }
+
+  /** The person's side is always at the bottom, also in reading order. */
+  function arrangeSides(): void {
+    const isFlipped = match.isFlipped();
+    board.setFlipped(isFlipped);
+    const [top, bottom] = isFlipped ? [white, black] : [black, white];
+    if (board.element.previousElementSibling !== top.element) {
+      board.element.before(top.element);
+      board.element.after(bottom.element);
+    }
+    top.element.classList.add('top');
+    bottom.element.classList.add('bottom');
+  }
+
   function refreshInfo(moveFocus: boolean): void {
     const players = session.players(t);
-    black.update(players.black);
-    white.update(players.white);
+    black.update(describe('black', players.black));
+    white.update(describe('white', players.white));
+    arrangeSides();
     refreshTimes();
     const finished = session.finished();
     restart.className = finished ? 'new-game finished' : 'new-game';
-    clockSetting.hidden = !clock?.canChange();
+    settings.hidden = !match.canConfigure();
+    colorSetting.hidden = match.opponent() === 'human';
+    start.hidden = !match.needsStart();
     // During the game the players' strips show this; screen readers still get the full message.
     status.className = finished ? 'result' : 'visually-hidden';
-    const message = session.status(t);
+    const message = statusMessage();
     // Rewriting the same text could make screen readers repeat it.
     if (status.textContent !== message) status.textContent = message;
     showChoice(session.choice?.(t) ?? null, moveFocus);
   }
 
   function refresh(): void {
-    board.update(session.content(t));
+    board.update(match.content(t));
     refreshInfo(true);
   }
 
@@ -145,12 +224,15 @@ export function createGameView(id: GameId, session: GameSession, t: Translate, o
   if (clock) {
     const timer = window.setInterval(() => {
       if (!view.isConnected) window.clearInterval(timer);
-      else if (clock.checkTime()) refresh();
-      else refreshTimes();
+      else if (clock.checkTime()) {
+        match.advance();
+        refresh();
+      } else refreshTimes();
     }, CLOCK_REFRESH_MS);
   }
 
+  view.append(back, heading, black.element, board.element, white.element, choicePanel, status, settings, restart);
   refreshInfo(false);
-  view.append(back, heading, black.element, board.element, white.element, choicePanel, status, clockSetting, restart);
+  match.onChange(refresh);
   return view;
 }

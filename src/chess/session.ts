@@ -136,8 +136,25 @@ export function createChessSession(
       return inCheck ? `${t('chess.check')} ${turn}` : turn;
     },
     players: (t) => ({ white: player('white', t), black: player('black', t) }),
+    turn: () => (state.result ? null : state.position.turn),
+    started: () => started,
     finished: () => state.result !== null,
     restart: reset,
+
+    aiPosition: () => ({ game: 'chess', state }),
+    timeLeft: () => clock?.remaining(state.position.turn) ?? null,
+    automaticMove: (index) => {
+      const move = state.moves[index];
+      if (!move) throw new Error('Illegal move');
+      return {
+        squares: [toSquare(move.from), toSquare(move.to)],
+        steps: [
+          () => {
+            if (!checkTime()) commit(move);
+          },
+        ],
+      };
+    },
 
     choice: (t) => {
       if (promotions.length === 0) return null;
@@ -174,7 +191,6 @@ export function createChessSession(
         })),
       ],
       setting: () => (control ? controlId(control) : NO_CLOCK),
-      canChange: () => !started && !state.result,
       changeSetting: (id) => {
         if (started) return;
         control = TIME_CONTROLS.find((option) => controlId(option) === id) ?? null;
