@@ -13,7 +13,7 @@ export interface Updates {
   readonly check: () => void;
 }
 
-/** Makes the game work offline, and moves to new versions only when no game is on screen. */
+/** Makes the game work offline, and moves to new versions only when no game would be interrupted. */
 export async function startUpdates({ container, url, isBusy, reload }: UpdateOptions): Promise<Updates> {
   let isRequested = false;
   let needsReload = false;

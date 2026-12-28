@@ -10,6 +10,7 @@ import { LANGUAGES, translator } from './i18n';
 import { createMenu } from './menu/menu';
 import { createMatch, type Match } from './match';
 import { readOpponent } from './opponent';
+import { rememberGame, takeGame } from './reopen';
 import { startTheme, THEME_CHOICES } from './theme';
 import { startUpdates, type Updates } from './updates';
 
@@ -23,7 +24,8 @@ let language = detectLanguage({
   device: navigator.languages[0] ?? navigator.language,
 });
 let updates: Updates | null = null;
-let current: { readonly id: GameId; readonly match: Match } | null = null;
+/** `isTouched` is true once the person has done anything in the game that a reload would lose. */
+let current: { readonly id: GameId; readonly match: Match; isTouched: boolean } | null = null;
 
 // The header stays in place so that the language selector keeps the focus.
 const header = document.createElement('header');
@@ -76,7 +78,7 @@ function closeGame(): void {
 }
 
 function openGame(id: GameId): void {
-  current = { id, match: createMatch(GAMES[id].createSession(), thinkInWorker, readOpponent()) };
+  current = { id, match: createMatch(GAMES[id].createSession(), thinkInWorker, readOpponent()), isTouched: false };
   render();
   content.querySelector<HTMLElement>('h1')?.focus();
 }
@@ -97,7 +99,14 @@ function render(): void {
   install.element.hidden = current !== null;
   credit.translate(t);
   credit.element.hidden = current !== null;
-  content.replaceChildren(current ? createGameView(current.id, current.match, t, closeGame) : createMenu(t, openGame));
+  if (current) {
+    const game = current;
+    const view = createGameView(game.id, game.match, t, closeGame);
+    for (const event of ['click', 'change', 'keydown']) view.addEventListener(event, () => (game.isTouched = true));
+    content.replaceChildren(view);
+  } else {
+    content.replaceChildren(createMenu(t, openGame));
+  }
 }
 
 // Not in index.html: the browser could read the English one before the language is known.
@@ -109,13 +118,18 @@ const credit = createCredit();
 document.querySelector('#app')?.append(header, content, install.element, credit.element);
 render();
 document.head.append(manifest);
+const reopened = takeGame();
+if (reopened) openGame(reopened);
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   startUpdates({
     container: navigator.serviceWorker,
     url: `${BASE}service-worker.js`,
-    isBusy: () => current !== null,
-    reload: () => location.reload(),
+    isBusy: () => current?.isTouched ?? false,
+    reload: () => {
+      if (current) rememberGame(current.id);
+      location.reload();
+    },
   }).then(
     (started) => {
       updates = started;
