@@ -14,6 +14,8 @@ export interface Match {
   readonly setColorChoice: (choice: ColorChoice) => void;
   /** Settings can be changed until the game begins. */
   readonly canConfigure: () => boolean;
+  /** Whether there is a game that would be lost by leaving it. */
+  readonly isInProgress: () => boolean;
   /** Whether the player has to press a button, because the computer may make the first move. */
   readonly needsStart: () => boolean;
   readonly start: () => void;
@@ -125,6 +127,7 @@ export function createMatch(
       person = value === 'random' ? null : value;
     },
     canConfigure,
+    isInProgress: () => !canConfigure() && !session.finished(),
     needsStart,
     start: () => {
       if (!needsStart()) return;

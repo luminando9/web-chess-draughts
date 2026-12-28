@@ -88,6 +88,32 @@ describe('match', () => {
     expect(game.match.canConfigure()).toBe(false);
   });
 
+  it('is in progress from the first move until the end', () => {
+    let time = 0;
+    const session = createChessSession(undefined, () => time);
+    session.clock(t).changeSetting('3+2');
+    const game = open(session);
+    expect(game.match.isInProgress()).toBe(false);
+    game.click('e2');
+    expect(game.match.isInProgress()).toBe(false);
+    game.click('e4');
+    expect(game.match.isInProgress()).toBe(true);
+    time = 181_000;
+    session.clock(t).checkTime();
+    expect(session.finished()).toBe(true);
+    expect(game.match.isInProgress()).toBe(false);
+    game.match.restart();
+    expect(game.match.isInProgress()).toBe(false);
+  });
+
+  it('is in progress once the computer has been told to open', () => {
+    const game = open(createChessSession());
+    game.match.setColorChoice('black');
+    expect(game.match.isInProgress()).toBe(false);
+    game.match.start();
+    expect(game.match.isInProgress()).toBe(true);
+  });
+
   it('waits for the start button when the computer opens', () => {
     const game = open(createChessSession());
     game.match.setOpponent('hard');

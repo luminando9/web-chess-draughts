@@ -2,6 +2,7 @@ import { createBoard } from './board/board';
 import { GAMES, type GameId } from './games';
 import { squareName } from './board/geometry';
 import type { Translate } from './i18n';
+import { createLeaveDialog } from './leave-dialog';
 import type { ColorChoice, Match } from './match';
 import { OPPONENTS, saveOpponent } from './opponent';
 import { createPlayerStrip } from './player-strip';
@@ -19,11 +20,26 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
   const view = document.createElement('div');
   view.className = 'game';
 
+  const leaveDialog = createLeaveDialog(t);
+  /** The clock and the computer go on meanwhile, so that asking is not a way to pause the game. */
+  function leaveGame(action: () => void): void {
+    if (match.isInProgress()) leaveDialog.ask(action);
+    else action();
+  }
+
   const back = document.createElement('button');
   back.type = 'button';
   back.className = 'back';
-  back.textContent = t('game.back');
-  back.addEventListener('click', onBack);
+  back.setAttribute('aria-label', t('game.back'));
+  const backText = document.createElement('span');
+  backText.className = 'back-text';
+  backText.textContent = t('game.back');
+  // Takes its place on narrow screens.
+  const backShort = document.createElement('span');
+  backShort.className = 'back-short';
+  backShort.textContent = `‹ ${t('game.backShort')}`;
+  back.append(backText, backShort);
+  back.addEventListener('click', () => leaveGame(onBack));
 
   const heading = document.createElement('h1');
   heading.tabIndex = -1;
@@ -63,10 +79,12 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
   const restart = document.createElement('button');
   restart.type = 'button';
   restart.textContent = t('game.new');
-  restart.addEventListener('click', () => {
-    match.restart();
-    refresh();
-  });
+  restart.addEventListener('click', () =>
+    leaveGame(() => {
+      match.restart();
+      refresh();
+    }),
+  );
 
   const settings = document.createElement('div');
   settings.className = 'settings';
@@ -167,10 +185,14 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
   /** Adds what only the match knows: which side is the computer and whether play has begun. */
   function describe(color: Color, player: PlayerView): PlayerView {
     const isComputer = match.computer() === color;
-    const name = isComputer ? `${player.name} (${t('opponent.computer')})` : player.name;
-    if (match.needsStart()) return { ...player, name, active: false, note: '', urgent: false };
-    if (isComputer && player.active) return { ...player, name, note: t('opponent.thinking'), urgent: false };
-    return { ...player, name };
+    if (match.needsStart()) return { ...player, active: false, note: '', urgent: false };
+    if (isComputer && player.active) return { ...player, note: t('opponent.thinking'), urgent: false };
+    return player;
+  }
+
+  /** Says how strong the computer is, also once the settings are gone. */
+  function describeOpponent(color: Color): string {
+    return match.computer() === color ? t(`opponent.${match.opponent()}`) : '';
   }
 
   function statusMessage(): string {
@@ -197,12 +219,13 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
 
   function refreshInfo(moveFocus: boolean): void {
     const players = session.players(t);
-    black.update(describe('black', players.black));
-    white.update(describe('white', players.white));
+    black.update(describe('black', players.black), describeOpponent('black'));
+    white.update(describe('white', players.white), describeOpponent('white'));
     arrangeSides();
     refreshTimes();
     const finished = session.finished();
     restart.className = finished ? 'new-game finished' : 'new-game';
+    if (!match.isInProgress()) leaveDialog.close();
     settings.hidden = !match.canConfigure();
     colorSetting.hidden = match.opponent() === 'human';
     start.hidden = !match.needsStart();
@@ -233,7 +256,7 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
     } else refreshTimes();
   }, CLOCK_REFRESH_MS);
 
-  view.append(back, heading, black.element, board.element, white.element, choicePanel, status, settings, restart);
+  view.append(back, heading, black.element, board.element, white.element, choicePanel, status, settings, restart, leaveDialog.element);
   refreshInfo(false);
   match.onChange(refresh);
   return view;

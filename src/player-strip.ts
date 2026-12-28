@@ -2,7 +2,8 @@ import type { PlayerView } from './session';
 
 export interface PlayerStrip {
   readonly element: HTMLElement;
-  readonly update: (player: PlayerView) => void;
+  /** `detail` goes under the name, such as the level of the computer. */
+  readonly update: (player: PlayerView, detail: string) => void;
   readonly updateTime: (time: { readonly text: string; readonly low: boolean } | null) => void;
 }
 
@@ -17,6 +18,7 @@ export function createPlayerStrip(color: 'white' | 'black', timeLabel: string): 
   };
   const icon = part('player-icon');
   const name = part('player-name');
+  const detail = part('player-detail');
   const note = part('player-note');
   const time = part('player-time');
   const taken = part('taken');
@@ -27,11 +29,13 @@ export function createPlayerStrip(color: 'white' | 'black', timeLabel: string): 
 
   return {
     element,
-    update: (player) => {
+    update: (player, detailText) => {
       element.className = `player ${color}`;
       element.classList.toggle('active', player.active);
       icon.innerHTML = player.icon;
       name.textContent = player.name;
+      detail.textContent = detailText;
+      detail.hidden = detailText === '';
       note.textContent = player.note;
       note.classList.toggle('urgent', player.urgent);
       taken.innerHTML = player.taken.join('');
