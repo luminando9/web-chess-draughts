@@ -284,6 +284,10 @@ dialog ol {
   line-height: 1.1;
 }
 
+.game-in-progress {
+  font-weight: 800;
+}
+
 /* Board */
 
 .board {

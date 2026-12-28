@@ -13,7 +13,14 @@ const CLOCK_REFRESH_MS = 100;
 const COLORS: readonly ColorChoice[] = ['white', 'black', 'random'];
 
 /** The screen of a game in progress. It only knows the match, not the game's rules. */
-export function createGameView(id: GameId, match: Match, t: Translate, onBack: () => void): HTMLElement {
+export function createGameView(
+  id: GameId,
+  match: Match,
+  t: Translate,
+  /** Whether the game can be continued after leaving it. */
+  isKept: () => boolean,
+  onBack: () => void,
+): HTMLElement {
   const { session } = match;
   const { size, orientation } = GAMES[id];
   const clock = session.clock(t);
@@ -39,7 +46,10 @@ export function createGameView(id: GameId, match: Match, t: Translate, onBack: (
   backShort.className = 'back-short';
   backShort.textContent = `‹ ${t('game.backShort')}`;
   back.append(backText, backShort);
-  back.addEventListener('click', () => leaveGame(onBack));
+  back.addEventListener('click', () => {
+    if (match.save() === null || isKept()) onBack();
+    else leaveGame(onBack);
+  });
 
   const heading = document.createElement('h1');
   heading.tabIndex = -1;

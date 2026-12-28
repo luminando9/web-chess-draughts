@@ -1,6 +1,6 @@
 import { createClock, formatTime, type Clock, type TimeControl } from './clock';
 import type { Translate } from './i18n';
-import type { ClockView, Color } from './session';
+import type { ClockView, Color, SavedClock } from './session';
 
 const NO_CLOCK = 'none';
 const LOW_TIME_MS = 20_000;
@@ -24,6 +24,10 @@ export interface SessionClock {
   readonly stop: () => void;
   /** Goes back to the full time, keeping the chosen setting. */
   readonly reset: () => void;
+  /** The setting and the time left, or null when playing without a clock. */
+  readonly save: () => SavedClock | null;
+  /** Goes on from the saved time with this player's turn. Returns false if the setting is unknown. */
+  readonly restore: (saved: SavedClock | null, turn: Color) => boolean;
   /** Stops the clock and calls `onTimeOver` if time has run out. Returns whether it has just done so. */
   readonly checkTime: () => boolean;
 }
@@ -54,6 +58,18 @@ export function createSessionClock(
     press: (color) => clock?.press(color),
     stop: () => clock?.stop(),
     reset,
+    save: () =>
+      control && clock
+        ? { setting: controlId(control), white: clock.remaining('white'), black: clock.remaining('black') }
+        : null,
+    restore: (saved, turn) => {
+      const found = saved && TIME_CONTROLS.find((option) => controlId(option) === saved.setting);
+      if (found === undefined) return false;
+      control = found;
+      clock = saved && found && createClock(found, now, saved);
+      clock?.start(turn);
+      return true;
+    },
     checkTime,
     view: (t) => ({
       settings: [

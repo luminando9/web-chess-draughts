@@ -9,6 +9,9 @@ import { CHESS_SIZE, type Color } from './setup';
 
 const toSquare = (index: number): Square => ({ row: Math.floor(index / CHESS_SIZE), col: index % CHESS_SIZE });
 
+/** Identifies a move among the legal ones. */
+const moveKey = ({ from, to, promotion }: Move) => `${from}-${to}${promotion ? `=${promotion}` : ''}`;
+
 /** Turns clicks into chess moves. The clock is optional and off by default. */
 export function createChessSession(
   initialState: () => ChessState = () => startGame(),
@@ -21,6 +24,7 @@ export function createChessSession(
   let taken: Piece[] = [];
   let slides: { from: Square; to: Square }[] = [];
   let started = false;
+  let played: readonly string[] = [];
 
   function commit(move: Move): void {
     const mover = state.position.turn;
@@ -31,6 +35,7 @@ export function createChessSession(
       to: toSquare(to),
     }));
     state = playMove(state, move);
+    played = [...played, moveKey(move)];
     started = true;
     selected = null;
     promotions = [];
@@ -52,6 +57,7 @@ export function createChessSession(
     taken = [];
     slides = [];
     started = false;
+    played = [];
     clock.reset();
   }
 
@@ -121,6 +127,25 @@ export function createChessSession(
     started: () => started,
     finished: () => state.result !== null,
     restart: reset,
+    save: () => ({ moves: played, clock: clock.save() }),
+    restore: (saved) => {
+      let next = initialState();
+      const nextTaken: Piece[] = [];
+      let last: Move | undefined;
+      for (const key of saved.moves) {
+        last = next.moves.find((move) => moveKey(move) === key);
+        if (!last) return null;
+        const captured = last.captured === null ? null : next.position.squares[last.captured];
+        if (captured) nextTaken.push(captured);
+        next = playMove(next, last);
+      }
+      if (!last || next.result || !clock.restore(saved.clock, next.position.turn)) return null;
+      state = next;
+      taken = nextTaken;
+      played = saved.moves;
+      started = true;
+      return [toSquare(last.from), toSquare(last.to)];
+    },
 
     aiPosition: () => ({ game: 'chess', state }),
     timeLeft: () => clock.remaining(state.position.turn),

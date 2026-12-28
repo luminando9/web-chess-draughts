@@ -5,7 +5,11 @@ import type { Translate } from '../i18n';
 const ORDER: readonly GameId[] = ['english', 'spanish', 'international', 'chess'];
 
 /** Each game is chosen by its own board, set up and ready to play. */
-export function createMenu(t: Translate, onChoose: (game: GameId) => void): HTMLElement {
+export function createMenu(
+  t: Translate,
+  isInProgress: (game: GameId) => boolean,
+  onChoose: (game: GameId) => void,
+): HTMLElement {
   const menu = document.createElement('div');
   menu.className = 'menu';
 
@@ -23,10 +27,15 @@ export function createMenu(t: Translate, onChoose: (game: GameId) => void): HTML
     const name = document.createElement('span');
     name.className = 'game-name';
     name.textContent = t(`game.${id}`);
-    const dimensions = document.createElement('span');
-    dimensions.textContent = `${size} × ${size}`;
+    const detail = document.createElement('span');
+    if (isInProgress(id)) {
+      detail.className = 'game-in-progress';
+      detail.textContent = t('menu.inProgress');
+    } else {
+      detail.textContent = `${size} × ${size}`;
+    }
     const preview = createBoardPreview(size, orientation, createSession().content(t).pieces);
-    button.append(preview, name, ' ', dimensions);
+    button.append(preview, name, ' ', detail);
     button.addEventListener('click', () => onChoose(id));
     games.append(button);
   }

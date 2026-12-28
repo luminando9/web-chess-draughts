@@ -42,6 +42,23 @@ export interface ClockView {
   readonly checkTime: () => boolean;
 }
 
+/** The clock of a game that was left unfinished. */
+export interface SavedClock {
+  readonly setting: string;
+  /** Milliseconds left. */
+  readonly white: number;
+  readonly black: number;
+}
+
+/**
+ * An unfinished game. It holds the moves instead of the position, so that playing them again
+ * also checks them against the rules.
+ */
+export interface SavedSession {
+  readonly moves: readonly string[];
+  readonly clock: SavedClock | null;
+}
+
 /** A game in progress, independent of how it is displayed. */
 export interface GameSession {
   readonly content: (t: Translate) => BoardContent;
@@ -61,6 +78,12 @@ export interface GameSession {
   readonly timeLeft: () => number | null;
   /** The legal move with this index in the current position. */
   readonly automaticMove: (index: number) => AutomaticMove;
+  readonly save: () => SavedSession;
+  /**
+   * Goes on with a saved game and returns the squares of its last move. If it is not a valid
+   * unfinished game, returns null and changes nothing.
+   */
+  readonly restore: (saved: SavedSession) => readonly Square[] | null;
   readonly choice?: (t: Translate) => Choice | null;
   readonly clock: (t: Translate) => ClockView;
 }

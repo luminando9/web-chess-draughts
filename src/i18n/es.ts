@@ -14,6 +14,7 @@ export const es: Messages = {
   'install.step3': 'Toca «Añadir».',
   'install.close': 'Cerrar',
   'menu.choose': 'Elige un juego',
+  'menu.inProgress': 'Partida en curso',
   'credit.author': 'Creado por Lucas Gaitan',
   'credit.newTab': '(pestaña nueva)',
   'game.back': 'Volver al menú',

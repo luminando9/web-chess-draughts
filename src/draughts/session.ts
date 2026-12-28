@@ -7,6 +7,9 @@ import { draughtsPieceSvg } from './pieces';
 import type { Move, Piece } from './rules';
 import type { Color, DraughtsVariant } from './variants/types';
 
+/** Identifies a move among the legal ones. */
+const moveKey = ({ path }: Move) => path.join('-');
+
 /**
  * Turns clicks into moves. Multiple captures are entered one jump at a time, and the player's time
  * runs until the last one. The clock is optional and off by default.
@@ -22,6 +25,7 @@ export function createDraughtsSession(
   let path: number[] = [];
   let taken: Piece[] = [];
   let started = false;
+  let played: readonly string[] = [];
   let slide: { from: Square; to: Square } | null = null;
 
   const clock = createSessionClock(now, () => started, () => {
@@ -69,6 +73,7 @@ export function createDraughtsSession(
     taken = [...taken, ...finished.captured.flatMap((square) => state.position[square] ?? [])];
     const mover = state.turn;
     state = playMove(variant, state, finished);
+    played = [...played, moveKey(finished)];
     path = [];
     if (state.result) clock.stop();
     else clock.press(mover);
@@ -168,9 +173,28 @@ export function createDraughtsSession(
         }),
       };
     },
+    save: () => ({ moves: played, clock: clock.save() }),
+    restore: (saved) => {
+      let next = initialState();
+      const nextTaken: Piece[] = [];
+      let last: Move | undefined;
+      for (const key of saved.moves) {
+        last = next.moves.find((move) => moveKey(move) === key);
+        if (!last) return null;
+        for (const square of last.captured) nextTaken.push(...(next.position[square] ? [next.position[square]] : []));
+        next = playMove(variant, next, last);
+      }
+      if (!last || next.result || !clock.restore(saved.clock, next.turn)) return null;
+      state = next;
+      taken = nextTaken;
+      played = saved.moves;
+      started = true;
+      return last.path.map(toSquare);
+    },
     restart: () => {
       taken = [];
       started = false;
+      played = [];
       clock.reset();
       slide = null;
       state = initialState();

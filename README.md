@@ -8,7 +8,7 @@
 
 Site web de jeux d'échecs et de dames (anglaises, espagnoles et internationales). Tout fonctionne dans le navigateur, sans serveur ni base de données.
 
-Les trois variantes de dames se jouent à deux sur le même appareil, avec leurs règles : prises obligatoires, promotion, fin de partie et parties nulles. Les échecs suivent aussi leurs règles : roque, prise en passant, promotion, échec et mat et parties nulles. Chaque partie s'ouvre contre l'ordinateur, au niveau facile, et le joueur commence. On peut choisir l'un des trois niveaux ou jouer à deux, et le navigateur retient le dernier adversaire. La pendule est facultative dans tous les jeux.
+Les trois variantes de dames se jouent à deux sur le même appareil, avec leurs règles : prises obligatoires, promotion, fin de partie et parties nulles. Les échecs suivent aussi leurs règles : roque, prise en passant, promotion, échec et mat et parties nulles. Chaque partie s'ouvre contre l'ordinateur, au niveau facile, et le joueur commence. On peut choisir l'un des trois niveaux ou jouer à deux, et le navigateur retient le dernier adversaire. Une partie inachevée de chaque jeu y est aussi conservée, pour la reprendre depuis le menu. La pendule est facultative dans tous les jeux.
 
 Node.js 22.12 ou plus récent est nécessaire.
 
@@ -31,7 +31,7 @@ La police Alegreya Sans, incluse dans `public/fonts`, est distribuée sous licen
 
 Website for playing chess and draughts (English, Spanish and international). Everything runs in the browser, with no server or database.
 
-The three draughts variants can be played by two people on the same device, with their rules: compulsory captures, crowning, end of the game and draws. Chess also follows its rules: castling, en passant, promotion, checkmate and draws. Each game opens against the computer, at the easy level, and the player moves first. You can choose one of three levels or two players, and the browser remembers the last opponent. The clock is optional in every game.
+The three draughts variants can be played by two people on the same device, with their rules: compulsory captures, crowning, end of the game and draws. Chess also follows its rules: castling, en passant, promotion, checkmate and draws. Each game opens against the computer, at the easy level, and the player moves first. You can choose one of three levels or two players, and the browser remembers the last opponent. It also keeps one unfinished game of each kind, to continue from the menu. The clock is optional in every game.
 
 Requires Node.js 22.12 or later.
 
@@ -54,7 +54,7 @@ The Alegreya Sans font, included in `public/fonts`, is distributed under the [SI
 
 Web con juegos de ajedrez y damas (inglesas, españolas e internacionales). Todo funciona en el navegador, sin servidor ni base de datos.
 
-Las tres variantes de damas permiten jugar a dos personas en el mismo dispositivo, con sus reglas: capturas obligatorias, coronación, final de partida y tablas. El ajedrez también sigue sus reglas: enroque, captura al paso, coronación, jaque mate y tablas. Cada partida se abre contra el ordenador, en nivel fácil, y empieza la persona. Se puede elegir uno de los tres niveles o dos jugadores, y el navegador recuerda el último rival. El reloj es opcional en todos los juegos.
+Las tres variantes de damas permiten jugar a dos personas en el mismo dispositivo, con sus reglas: capturas obligatorias, coronación, final de partida y tablas. El ajedrez también sigue sus reglas: enroque, captura al paso, coronación, jaque mate y tablas. Cada partida se abre contra el ordenador, en nivel fácil, y empieza la persona. Se puede elegir uno de los tres niveles o dos jugadores, y el navegador recuerda el último rival. También guarda una partida sin terminar de cada juego, para continuarla desde el menú. El reloj es opcional en todos los juegos.
 
 Requiere Node.js 22.12 o posterior.
 

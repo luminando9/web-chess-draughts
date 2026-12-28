@@ -12,6 +12,7 @@ export const fr = {
   'install.step3': 'Touchez « Ajouter ».',
   'install.close': 'Fermer',
   'menu.choose': 'Choisissez un jeu',
+  'menu.inProgress': 'Partie en cours',
   'credit.author': 'Créé par Lucas Gaitan',
   'credit.newTab': '(nouvel onglet)',
   'game.back': 'Retour au menu',

@@ -11,6 +11,7 @@ import { createMenu } from './menu/menu';
 import { createMatch, type Match } from './match';
 import { readOpponent } from './opponent';
 import { rememberGame, takeGame } from './reopen';
+import { createGameStore, type GameStore } from './saved-game';
 import { startTheme, THEME_CHOICES } from './theme';
 import { startUpdates, type Updates } from './updates';
 
@@ -25,7 +26,7 @@ let language = detectLanguage({
 });
 let updates: Updates | null = null;
 /** `isTouched` is true once the person has done anything in the game that a reload would lose. */
-let current: { readonly id: GameId; readonly match: Match; isTouched: boolean } | null = null;
+let current: { readonly id: GameId; readonly match: Match; readonly store: GameStore; isTouched: boolean } | null = null;
 
 // The header stays in place so that the language selector keeps the focus.
 const header = document.createElement('header');
@@ -67,8 +68,15 @@ header.append(title, preferences);
 
 const content = document.createElement('main');
 
+/** Keeps the time left too, which changes between moves. */
+function keepGame(): void {
+  const saved = current?.match.save();
+  if (saved) current?.store.update(saved);
+}
+
 function closeGame(): void {
   const id = current?.id;
+  keepGame();
   current?.match.dispose();
   current = null;
   render();
@@ -78,8 +86,15 @@ function closeGame(): void {
 }
 
 function openGame(id: GameId): void {
-  current = { id, match: createMatch(GAMES[id].createSession(), thinkInWorker, readOpponent()), isTouched: false };
+  const match = createMatch(GAMES[id].createSession(), thinkInWorker, readOpponent());
+  const store = createGameStore(id);
+  const saved = store.load();
+  if (!saved || !match.restore(saved)) store.clear();
+  match.onSave((game) => (game ? store.save(game) : store.clear()));
+  current = { id, match, store, isTouched: false };
   render();
+  // It may be the computer's turn in a game that was left unfinished.
+  match.advance();
   content.querySelector<HTMLElement>('h1')?.focus();
 }
 
@@ -101,11 +116,11 @@ function render(): void {
   credit.element.hidden = current !== null;
   if (current) {
     const game = current;
-    const view = createGameView(game.id, game.match, t, closeGame);
+    const view = createGameView(game.id, game.match, t, game.store.isKept, closeGame);
     for (const event of ['click', 'change', 'keydown']) view.addEventListener(event, () => (game.isTouched = true));
     content.replaceChildren(view);
   } else {
-    content.replaceChildren(createMenu(t, openGame));
+    content.replaceChildren(createMenu(t, (id) => createGameStore(id).load() !== null, openGame));
   }
 }
 
@@ -120,6 +135,19 @@ render();
 document.head.append(manifest);
 const reopened = takeGame();
 if (reopened) openGame(reopened);
+
+// Phones can close a hidden page without further notice.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') keepGame();
+});
+window.addEventListener('pagehide', keepGame);
+window.addEventListener('pageshow', ({ persisted }) => {
+  // The browser brings back the page as it was, but the clock should have been stopped.
+  if (!persisted || !current?.match.save() || !current.store.isKept()) return;
+  const { id, match } = current;
+  match.dispose();
+  openGame(id);
+});
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   startUpdates({

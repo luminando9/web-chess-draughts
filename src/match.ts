@@ -1,6 +1,7 @@
 import type { Level } from './ai/choose';
 import type { Thinker } from './ai/thinker';
 import type { BoardContent, Square } from './board/types';
+import type { SavedGame } from './saved-game';
 import type { Color, GameSession } from './session';
 
 export type Opponent = 'human' | Level;
@@ -31,10 +32,16 @@ export interface Match {
   /** Must be called after anything else that changes the session, such as choosing a promotion. */
   readonly advance: () => void;
   readonly restart: () => void;
+  /** What to keep of the game, or null if no move has been completed or it has ended. */
+  readonly save: () => SavedGame | null;
+  /** Goes on with a saved game. Returns false, changing nothing, if it is not valid. */
+  readonly restore: (saved: SavedGame) => boolean;
   /** Stops the computer for good when leaving the game. */
   readonly dispose: () => void;
   /** Sets who is told when the computer changes the game. */
   readonly onChange: (listener: () => void) => void;
+  /** Sets who keeps the game: it is told after every move, and gets null when there is nothing to keep. */
+  readonly onSave: (keeper: (game: SavedGame | null) => void) => void;
 }
 
 /** Shortest time the computer seems to think, so that its moves can be followed. */
@@ -63,6 +70,9 @@ export function createMatch(
   let begun = false;
   let lastMove: readonly Square[] = [];
   let listener: () => void = () => {};
+  let keeper: (game: SavedGame | null) => void = () => {};
+  /** Moves in the game when it was last kept. */
+  let keptMoves = 0;
   /** Cancels whatever the computer is doing. */
   let cancel: (() => void) | null = null;
 
@@ -70,6 +80,20 @@ export function createMatch(
   const isComputerTurn = () => computer() !== null && session.turn() === computer();
   const canConfigure = () => !begun && !session.started();
   const needsStart = () => canConfigure() && opponent !== 'human' && (choice === 'random' || isComputerTurn());
+
+  function save(): SavedGame | null {
+    const saved = session.save();
+    if (saved.moves.length === 0 || session.finished() || !person) return null;
+    return { ...saved, opponent, colorChoice: choice, person };
+  }
+
+  /** Has the game kept if a move has been completed, or forgotten if it has ended. */
+  function keep(): void {
+    const { length } = session.save().moves;
+    if (length === keptMoves && !session.finished()) return;
+    keptMoves = length;
+    keeper(save());
+  }
 
   function stop(): void {
     cancel?.();
@@ -84,6 +108,7 @@ export function createMatch(
   function playSteps(steps: readonly (() => void)[]): void {
     const [step, ...rest] = steps;
     step?.();
+    keep();
     if (rest.length > 0 && !session.finished()) wait(STEP_MS, () => playSteps(rest));
     else cancel = null;
     listener();
@@ -153,15 +178,31 @@ export function createMatch(
     activate: (square) => {
       if (needsStart() || isComputerTurn()) return;
       session.activate(square);
+      keep();
       advance();
     },
     advance: () => {
+      keep();
       if (session.finished()) stop();
       else advance();
     },
     restart: () => {
       session.restart();
       reset();
+      keptMoves = 0;
+      keeper(null);
+    },
+    save,
+    restore: (saved) => {
+      const squares = session.restore(saved);
+      if (!squares) return false;
+      stop();
+      ({ opponent, colorChoice: choice, person } = saved);
+      begun = true;
+      keptMoves = saved.moves.length;
+      const isComputerMove = computer() !== null && !isComputerTurn();
+      lastMove = isComputerMove ? squares : [];
+      return true;
     },
     dispose: () => {
       stop();
@@ -169,6 +210,9 @@ export function createMatch(
     },
     onChange: (value) => {
       listener = value;
+    },
+    onSave: (value) => {
+      keeper = value;
     },
   };
 }
