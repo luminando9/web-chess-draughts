@@ -78,10 +78,11 @@ describe('pages', () => {
 
   it.each(['en', 'fr', 'es'] as const)('have their own preview: %s', (language) => {
     const page = language === 'en' ? indexHtml : translatePage(indexHtml, language);
-    const { title, description, image, path } = PAGES[language];
+    const { title, shortName, description, image, path } = PAGES[language];
     expect(page).toContain(`<html lang="${language}"`);
     expect(page).toContain(`<title>${title}</title>`);
     expect(page).toContain(`property="og:title" content="${title}"`);
+    expect(page).toContain(`name="apple-mobile-web-app-title" content="${shortName}"`);
     expect(page).toContain(`name="description" content="${description}"`);
     expect(page).toContain(`property="og:description" content="${description}"`);
     expect(page).toContain(`property="og:image" content="${SITE}${image}"`);
@@ -111,12 +112,14 @@ describe('installed game', () => {
     expect(manifest).toMatchObject({
       id: BASE,
       name: PAGES[code].title,
-      short_name: PAGES[code].title,
+      short_name: PAGES[code].shortName,
       lang: code,
       start_url: `./?app=${code}`,
       scope: './',
       display: 'standalone',
     });
+    // Longer names can be cut under the icon.
+    expect(PAGES[code].shortName.length).toBeLessThanOrEqual(12);
     expect(translator(code)('app.title')).toBe(PAGES[code].title);
   });
 });

@@ -1,7 +1,7 @@
 {
   "id": "/web-chess-draughts/",
   "name": "Échecs et dames",
-  "short_name": "Échecs et dames",
+  "short_name": "Échecs",
   "description": "Échecs et dames anglaises, espagnoles et internationales, à deux ou contre l’ordinateur.",
   "lang": "fr",
   "start_url": "./?app=fr",

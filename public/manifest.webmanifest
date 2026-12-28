@@ -1,7 +1,7 @@
 {
   "id": "/web-chess-draughts/",
   "name": "Chess and Draughts",
-  "short_name": "Chess and Draughts",
+  "short_name": "Chess",
   "description": "Chess and English, Spanish and international draughts, for two or against the computer.",
   "lang": "en",
   "start_url": "./?app=en",

@@ -2,6 +2,7 @@ import './style.css';
 import { thinkInWorker } from './ai/thinker';
 import { PAGES } from './i18n/page';
 import { detectLanguage, pathAfterChoosing, readLanguage, saveLanguage } from './language';
+import { createCredit } from './credit';
 import { createInstallButton } from './install';
 import { createGameView } from './game-view';
 import { GAMES, type GameId } from './games';
@@ -85,7 +86,7 @@ function render(): void {
   document.title = t('app.title');
   // The installed game takes its name from these.
   manifest.href = BASE + PAGES[language].manifest;
-  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', PAGES[language].title);
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', PAGES[language].shortName);
   title.textContent = t('app.title');
   languageText.textContent = t('app.language');
   themeText.textContent = t('theme.label');
@@ -93,6 +94,8 @@ function render(): void {
   header.classList.toggle('in-game', current !== null);
   install.translate(t);
   install.element.hidden = current !== null;
+  credit.translate(t);
+  credit.element.hidden = current !== null;
   content.replaceChildren(current ? createGameView(current.id, current.match, t, closeGame) : createMenu(t, openGame));
 }
 
@@ -101,7 +104,8 @@ const manifest = document.createElement('link');
 manifest.rel = 'manifest';
 
 const install = createInstallButton();
-document.querySelector('#app')?.append(header, content, install.element);
+const credit = createCredit();
+document.querySelector('#app')?.append(header, content, install.element, credit.element);
 render();
 document.head.append(manifest);
 

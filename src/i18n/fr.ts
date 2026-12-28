@@ -12,6 +12,8 @@ export const fr = {
   'install.step3': 'Touchez « Ajouter ».',
   'install.close': 'Fermer',
   'menu.choose': 'Choisissez un jeu',
+  'credit.author': 'Créé par Lucas Gaitan',
+  'credit.newTab': '(nouvel onglet)',
   'game.back': 'Retour au menu',
   'game.new': 'Nouvelle partie',
   'game.english': 'Dames anglaises',

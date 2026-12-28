@@ -5,6 +5,8 @@ export const SITE = 'https://luminando9.github.io/web-chess-draughts/';
 
 interface PageTexts {
   readonly title: string;
+  /** Name under the icon of the installed game, where phones cut long ones. */
+  readonly shortName: string;
   readonly description: string;
   readonly imageAlt: string;
   readonly image: string;
@@ -17,6 +19,7 @@ interface PageTexts {
 export const PAGES: Record<Language, PageTexts> = {
   fr: {
     title: 'Échecs et dames',
+    shortName: 'Échecs',
     description:
       'Jouez aux échecs et aux dames anglaises, espagnoles ou internationales, à deux ou contre l’ordinateur, même sans connexion.',
     imageAlt: 'Un plateau avec des pièces d’échecs et des pions de dames.',
@@ -27,6 +30,7 @@ export const PAGES: Record<Language, PageTexts> = {
   },
   en: {
     title: 'Chess and Draughts',
+    shortName: 'Chess',
     description:
       'Play chess and English, Spanish or international draughts, with two players or against the computer, even offline.',
     imageAlt: 'A board with chess and draughts pieces.',
@@ -37,6 +41,7 @@ export const PAGES: Record<Language, PageTexts> = {
   },
   es: {
     title: 'Ajedrez y damas',
+    shortName: 'Ajedrez',
     description:
       'Juega al ajedrez y a las damas inglesas, españolas o internacionales, entre dos o contra el ordenador, incluso sin conexión.',
     imageAlt: 'Un tablero con piezas de ajedrez y de damas.',
@@ -55,6 +60,7 @@ export function translatePage(html: string, language: Language): string {
     ['<html lang="en"', `<html lang="${language}"`],
     [`>${from.title}<`, `>${to.title}<`],
     [`content="${from.title}"`, `content="${to.title}"`],
+    [`content="${from.shortName}"`, `content="${to.shortName}"`],
     [`content="${from.description}"`, `content="${to.description}"`],
     [`content="${from.imageAlt}"`, `content="${to.imageAlt}"`],
     [`content="${from.locale}"`, `content="${to.locale}"`],

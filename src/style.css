@@ -141,7 +141,7 @@ select,
   text-decoration-thickness: 2px;
 }
 
-:is(button, select):focus-visible {
+:is(button, select, a):focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
 }
@@ -164,6 +164,25 @@ h1:focus {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Author */
+
+.credit {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.credit a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.credit a:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* Installing */

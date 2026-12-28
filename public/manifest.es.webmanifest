@@ -1,7 +1,7 @@
 {
   "id": "/web-chess-draughts/",
   "name": "Ajedrez y damas",
-  "short_name": "Ajedrez y damas",
+  "short_name": "Ajedrez",
   "description": "Ajedrez y damas inglesas, españolas e internacionales, para dos o contra el ordenador.",
   "lang": "es",
   "start_url": "./?app=es",
